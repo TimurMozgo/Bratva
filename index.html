@@ -921,8 +921,8 @@ const PART_ICO=[gico('<path d="M8 10h6l3-4h10v4h4l3 4h3v10h-4l-4 4H14l-4-5H6v4H3
 let cat='';
 const HUBS=[['pt','Точки'],['men','Бригада'],['shmot','Шмот'],['gun','Оружие'],['ath','Спортсмены'],['car','Тачки'],['law','Адвокаты'],['link','Связи']];
 const catIds=k=>CARDS.filter(c=>c.cat===k).sort((a,b)=>{const at=c=>Math.max(...CHAINS.map(h=>h.indexOf(c.name)));return at(a)-at(b)}).map(c=>c.i);
-function hubInfo(k){if(k==='ath')return[athImg(Object.keys(ATH)[0]),Object.keys(SKILL).length+Object.keys(ATH).length];if(k==='law')return[lawImg(0),LAW.length];
- const ids=k==='men'?GROUPS.flatMap(g=>g[2]):catIds(k);return[pic(ids[0],S.stars[ids[0]]),ids.length]}
+function hubInfo(k){if(k==='ath')return[athImg(Object.keys(ATH)[0]),Object.keys(ATH).filter(k=>S.ath[k]).length];if(k==='law')return[lawImg(0),S.lw+1];
+ const ids=k==='men'?GROUPS.flatMap(g=>g[2]):catIds(k);return[pic(ids[0],S.stars[ids[0]]),ids.filter(i=>S.stars[i]>0).length]}
 function section(k,grid){if(k==='ath')return '<h2>Спортсмены</h2>'+athHtml();if(k==='law')return lawHtml();
  const title=CATS.find(c=>c[0]===k)[1];
  return `<h2>${title}${k==='pt'&&indebtNow()?' <small class="todebt">доход уходит в долг</small>':''}</h2>`+(k==='men'?GROUPS.map(([g,note,ids])=>`<h3>${g} <small>${note}</small></h3>${grid(ids)}`).join(''):grid(catIds(k)))}
@@ -1140,7 +1140,7 @@ const VIEW={
   const changed=paint(`${cat?'':`${t}<div class="lvl"><b>Уровень ${S.level}: ${LEVELS[S.level-1]}</b><span>${two?`${mine} из ${YARD} мест твои`:`${got} из ${CARDS.length} на ${NEED} уровне`}</span><u><i style="width:${two?mine/YARD*100:got/CARDS.length*100}%"></i></u></div><div class="dim" id="st"></div>`}
   ${cat?'':`<div class="acts"><button class="ghost" id="sadBtn">Золотой Сад</button><button class="ghost" id="mineBtn">${mineLabel()}</button><button class="ghost" id="fight">Стрелка за двор</button><button class="${(all&&S.level===1)||(S.level===2&&boss2Ready())?'gold':'ghost'}" id="boss">${S.level>2?'Босс повержен':S.level===2?'Старший двора':'Босс уровня'}</button></div>
   ${two?yardHtml():''}`}
-  ${cat?section(cat,grid)+'<button id="toHub">‹ К разделам</button>':`<div class="hubg">${HUBS.map(([k,name])=>{const[pic_,count]=hubInfo(k);return `<button class="hubc" data-hub="${k}"><img src="${pic_}" alt=""><span><b>${name}</b><small>${count} шт.</small></span></button>`}).join('')}</div>`}`);
+  ${cat?section(cat,grid)+'<button id="toHub">‹ К разделам</button>':`<div class="hubg">${HUBS.map(([k,name])=>{const[pic_,count]=hubInfo(k);return `<button class="hubc" data-hub="${k}"><img src="${pic_}" alt=""><span><b>${name}</b><small>${count?'есть '+count:'пока нет'}</small></span></button>`}).join('')}</div>`}`);
   if($('ratTxt'))$('ratTxt').textContent=`Уже утащила ${n(S.traitor.taken)}, сейчас ${ps(ratCost())} в секунду. Чем дольше ищешь, тем жирнее.`;
   raidBar();if($('st'))$('st').innerHTML=`${hungry()?`<b class="down">Бригада голодная: крутость ниже. Через ${Math.max(1,Math.ceil((HUNGER-(S.hungerT||0))/60))} мин что-то потеряешь. </b>`:net()<0?'<b class="down">Бригада проедает общак. </b>':''}${S.quiet>0?`Залегли ещё ${Math.ceil(S.quiet)} с. `:''}Крутость <b class="y">${n(power())}</b>${S.moraleT>0?` (дух +${S.morale}%, ${Math.ceil(S.moraleT)} с)`:''}${S.hurtT>0?' (бригада в обиде)':''}`;
   if(!changed)return;
