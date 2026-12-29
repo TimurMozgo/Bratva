@@ -337,6 +337,20 @@ nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;pa
 .uprow[class*=" t"]{border:2px solid var(--a);background:radial-gradient(80% 140% at 8% 50%,color-mix(in srgb,var(--a) 55%,var(--b)),var(--b) 55%,#1d1915);cursor:pointer}
 .lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;flex-shrink:0}.lvls>div{border:1px solid #4d4030;border-radius:10px;padding:5px 3px;text-align:center;opacity:.5}.lvls>div.done{opacity:.8;border-color:var(--a)}.lvls>div.now{opacity:1;border:2px solid var(--a);background:var(--b)}.lvls b{display:block;font:700 14px O,sans-serif;color:#fff}.lvls span{display:block;font-size:10px;line-height:1.2;color:#d8cfbd}
 .needrow{display:flex;justify-content:center;gap:8px;flex-shrink:0}.needrow figure{margin:0;width:88px;border:2px solid #8b8f98;border-radius:10px;padding:4px;text-align:center;font-size:11px;background:#1d1915}.needrow figure.r1{border-color:#4f8fd9}.needrow figure.r2{border-color:#e0b045}.needrow img{width:100%;height:46px;object-fit:contain}.needrow small{display:block;color:#a89e8c}.needrow .no img{filter:grayscale(1) brightness(.5)}
+/* «Гонки»: всё на одном экране */
+body.inrace #ad,body.inrace #packs{display:none}body.inrace #view::after{display:none}
+.gshow{flex:1 0 180px;position:relative;min-height:180px;border-radius:18px;border:2px solid #6a5530;background:radial-gradient(ellipse at 50% 70%,#4a3718,#17130f 70%);touch-action:pan-y;overflow:hidden}
+.gshow img{position:absolute;left:17%;top:46px;width:66%;height:calc(100% - 78px);object-fit:contain;pointer-events:none;-webkit-user-drag:none}.gshow.shut img{filter:grayscale(1) brightness(.4)}
+.gname{position:absolute;top:8px;left:0;right:0;text-align:center;font:700 22px O,sans-serif;color:#ffd97a}.gname small{font-size:14px;color:#8fd17d;margin-left:6px}
+.glock{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:44px}
+.garr{position:absolute;top:50%;margin:-22px 0 0;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #e0b045;background:#1d1508;color:#ffd97a;font:700 26px/1 O,sans-serif}.garr.prev{left:8px}.garr.next{right:8px}.garr:disabled{opacity:.25}
+.gdots{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center}.gdots button{width:24px;height:28px;margin:0;padding:0;border:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center}.gdots button::before{content:'';width:10px;height:10px;border-radius:50%;background:#4d4030}.gdots .own::before{background:#a8843a}.gdots [aria-current=true]::before{background:#ffd97a;transform:scale(1.35)}
+.gstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-shrink:0}.gstats div{background:#1d1915;border-radius:12px;padding:5px;text-align:center;font:400 11.5px system-ui,sans-serif;color:#a89e8c}.gstats b{display:block;font:700 19px O,sans-serif;color:#f4ead2}
+.gtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-shrink:0}.gtile{background:#1d1915;border:1px solid #4d4030;border-radius:14px;padding:7px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.gtile svg{width:36px;height:27px}.gtile b{font:700 15px O,sans-serif}.gtile small{font:400 10.5px/1.2 system-ui,sans-serif;color:#a89e8c;min-height:25px}
+.gtile .pips{display:flex;gap:3px}.gtile .pips i{display:block;width:11px;height:5px;margin:0;border-radius:2px;background:#4d4030}.gtile .pips i.on{background:#ffd97a}
+.gtile .gbuy,.gtile em{width:100%;margin:2px 0 0;padding:7px 0;border:0;border-radius:10px;font:700 15px O,sans-serif;font-style:normal}.gtile .gbuy{color:#2a1c04;background:linear-gradient(#ffe8a0,#d79a28)}.gtile .gbuy:disabled{filter:grayscale(.8);opacity:.55}.gtile em{color:#8fd17d}
+.ggo{flex-shrink:0;font-size:23px;line-height:1.15}.ggo small{display:block;font:600 12px system-ui,sans-serif;opacity:.75}
+.gnote{margin:0;text-align:center;color:#d8cba6;flex-shrink:0}
 /* разделы «Прокачки»: крупные плитки вместо длинной ленты */
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex-shrink:0}.acts button{margin:0;width:auto;min-width:0;min-height:48px;height:auto;padding:4px 2px;font-size:12.5px;line-height:1.2}
 .hubg{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(74px,1fr);gap:11px}
@@ -897,6 +911,12 @@ function packBar(){const e=$('packs');if(packTab!==tab){packTab=tab;packTmp=fals
 function packSheet(i){const[name,stars,,pic]=PACKS[i],sum=packSum(i),gain=Math.round((packSum(i)/stars/(packSum(0)/PACKS[0][1])-1)*100);
  sheet(`<div class="pack"><img src="${pic()}" alt=""></div><h2>${name}</h2><p class="packsum">+${n(sum)} баблоса</p>${gain?`<p class="dim">На ${gain}% выгоднее, чем «Портмоне».</p>`:''}<button class="gold" id="buyPack">Купить за ${n(stars)} ⭐</button><p class="dim">Проверочный режим: звёзды тестовые, настоящие деньги не списываются.</p><button class="packad" id="packAd"><b>Звёзды на 30% дешевле у Менялы</b><span>Открыть ${esc(BOTNAME)}</span></button><button class="ghost" data-x>Закрыть</button>`);
  on('packAd',()=>openUrl(BOT));on('buyPack',()=>{if(S.xtr<stars)return toast('Звёзд не хватает');close();act(()=>{S.xtr-=stars;S.money+=sum});toast(`Зачислено ${n(sum)} баблоса`)})}
+/* ---------- гараж: значки узлов и какую машину сейчас смотрим (null — свою) ---------- */
+let garView=null;
+const gico=body=>`<svg viewBox="0 0 40 30" aria-hidden="true">${body}</svg>`;
+const PART_ICO=[gico('<path d="M8 10h6l3-4h10v4h4l3 4h3v10h-4l-4 4H14l-4-5H6v4H3V12h3v4h2z" fill="#c9ced6" stroke="#140f0a" stroke-width="2"/>'),
+ gico('<path d="M20 2l14 5v8c0 7-6 11-14 13C12 26 6 22 6 15V7z" fill="#e0b045" stroke="#140f0a" stroke-width="2"/>'),
+ gico('<path d="M9 3h17v25H9z" fill="#e8483c" stroke="#140f0a" stroke-width="2"/><path d="M13 7h9v7h-9z" fill="#f4ead2"/><path d="M26 10l6 5v9a2.5 2.5 0 01-5 0v-6" fill="none" stroke="#c9ced6" stroke-width="3"/>')];
 /* ---------- разделы «Прокачки» ---------- */
 let cat='';
 const HUBS=[['pt','Точки'],['men','Бригада'],['shmot','Шмот'],['gun','Оружие'],['ath','Спортсмены'],['car','Тачки'],['law','Адвокаты'],['link','Связи']];
@@ -917,7 +937,7 @@ function draw(){
  const bare=S.money<1&&owe()>=1;$('m').textContent=bare?'−'+n(owe()):n(S.money);$('ml').textContent=bare?'Долг':'Баблос';$('m').parentNode.classList.toggle('owe',bare);debtStrip();$('ad').hidden=tab==='bank'&&!!S.loan;
  document.body.classList.toggle('indebt',indebtNow());
  for(const i in S.seized)if(S.stars[i]>=S.seized[i])delete S.seized[i];$('rs').textContent=n(S.resp);$('rn').textContent=RANKS[myRank()][1];$('rbox').dataset.r=myRank();$('rbox').onclick=goPath;$('en').textContent=S.energy+' из 5';$('ent').textContent=S.energy<5?`через ${Math.ceil(40-S.eT)} с`:'Стрелки';
- histTick();statTick();naezdDraw();lockDraw();if(!$('packs').firstChild||packTab!==tab)packBar();document.body.classList.toggle('incat',tab==='cards'&&!!cat);VIEW[tab]();document.querySelectorAll('[data-cost]').forEach(b=>b.classList.toggle('can',S.money>=+b.dataset.cost))}
+ histTick();statTick();naezdDraw();lockDraw();if(!$('packs').firstChild||packTab!==tab)packBar();document.body.classList.toggle('incat',tab==='cards'&&!!cat);document.body.classList.toggle('inrace',tab==='race');VIEW[tab]();document.querySelectorAll('[data-cost]').forEach(b=>b.classList.toggle('can',S.money>=+b.dataset.cost))}
 function paint(html){const v=$('view');if(v.dataset.html===html)return false;const y=v.scrollTop;document.documentElement.style.setProperty('--clock',-(performance.now()/1000%60)+'s');v.innerHTML=html;v.dataset.html=html;v.querySelectorAll('img').forEach(i=>i.decoding='sync');v.scrollTop=y;return true}
 const stars=k=>`<span class="lv"><span>ур. ${k} из ${STARS}</span><u><i style="width:${k/STARS*100}%"></i></u></span>`;
 const gives=(c,k)=>c.cat==='pt'?'':c.cat==='car'?`баблос с гонки +${Math.round(c.v*k*100)}%`:c.cat==='link'?`ментовской наезд −${Math.round(Math.min(.6,c.v*k*.6)*100)}%`:`крутость +${n(val(c,k))}`;
@@ -1135,17 +1155,22 @@ const VIEW={
    <div class="row"><div class="ico"><img src="${carImg(S.jail.car)}" alt=""></div><div><b>${CAR[S.jail.car][0]}</b><small>${S.jail.c?'Стоит на штрафстоянке':'Уже забрали'}</small></div>${S.jail.c?`<button class="ghost buy" id="impound" data-cost="${c}">${n(c)}</button>`:''}</div>
    ${S.jail.d?lawBox(DRIVER):''}<p class="dim">Выкупи обоих, и гонки откроются.</p>`)){const free=(k,cost,msg)=>()=>{if(!pay(cost))return;act(()=>{S.jail[k]=0;if(!S.jail.d&&!S.jail.c)S.jail=null});toast(msg)};
     if($('bail'))on('bail',free('d',d,'Жора на свободе'));if($('impound'))on('impound',free('c',c,'Машина снова твоя'));on('solve',()=>lawTry(DRIVER,()=>{S.jail.d=0;if(!S.jail.c)S.jail=null},()=>{close();draw()}))}return}
-  const sel=S.gar.sel,own=S.gar.p.length,parts=gp(),ready=S.gar.p[own-1].every(x=>x>=PMAX);
-  const cars=CAR.map((c,i)=>i<own?`<button class="auto" data-car="${i}" aria-pressed="${i===sel}"><img src="${carImg(i)}" alt=""><b>${c[0]}</b><small>×${c[1]}</small></button>`:i===own&&ready?`<button class="auto buyable" id="newcar" data-cost="${c[2]}"><img src="${carImg(i)}" alt=""><b>${c[0]}</b><small>${n(c[2])}</small></button>`:`<button class="auto" disabled><img src="${carImg(i)}" alt=""><b>${c[0]}</b><small>🔒</small></button>`).join('');
-  const rows=PART.map(([name,what],j)=>{const lv=parts[j],pr=partPrice(sel,lv);return `<div class="row part"><div><b>${name}</b><small>${what}</small><span class="pips">${[0,1,2,3,4].map(k=>`<i class="${k<lv?'on':''}"></i>`).join('')}</span></div>${lv<PMAX?`<button class="ghost buy" data-part="${j}" data-cost="${pr}">${n(pr)}</button>`:'<em>до упора</em>'}</div>`}).join('');
-  if(paint(`<h2>Гонки</h2><div class="car"><img src="${carImg(sel)}" alt="${CAR[sel][0]}"></div><button class="gold" id="go">Уйти от ментов: «${CAR[sel][0]}»</button>
-   <div class="dim">Бензин: <b class="y" id="fuel"></b> · жетон с дороги: <b class="y" id="cv"></b> · ударов держит: <b class="y" id="ar"></b> · рекорд: ${S.best} м</div>
-   <h3>Гараж</h3><div class="autos">${cars}</div>${own<CAR.length?`<p class="dim">${ready?'Можно брать следующую машину.':`Прокачай все узлы на «${CAR[own-1][0]}», и откроется «${CAR[own][0]}».`}</p>`:''}${rows}`)){
-   on('go',race);
-   document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>act(()=>S.gar.sel=+b.dataset.car));
+  const own=S.gar.p.length,sel=S.gar.sel,at=garView==null?sel:garView,mine=at<own,ready=S.gar.p[own-1].every(x=>x>=PMAX),canBuy=at===own&&ready,parts=gp();
+  const dots=CAR.map((c,i)=>`<button class="${i<own?'own':''}" data-dot="${i}" aria-label="${c[0]}" aria-current="${i===at}"></button>`).join('');
+  const tiles=PART.map(([name,what],j)=>{const lv=parts[j],pr=partPrice(sel,lv);return `<div class="gtile">${PART_ICO[j]}<b>${name}</b><small>${what}</small><span class="pips">${[0,1,2,3,4].map(k=>`<i class="${k<lv?'on':''}"></i>`).join('')}</span>${lv<PMAX?`<button class="gbuy" data-part="${j}" data-cost="${pr}">${n(pr)}</button>`:'<em>до упора</em>'}</div>`}).join('');
+  if(paint(`<div class="gshow ${mine?'':'shut'}"><div class="gname">${CAR[at][0]}<small>×${CAR[at][1]}</small></div><img src="${carImg(at)}" alt="${CAR[at][0]}">${mine?'':'<span class="glock">🔒</span>'}<button class="garr prev" data-step="-1" aria-label="Предыдущая машина" ${at?'':'disabled'}>‹</button><button class="garr next" data-step="1" aria-label="Следующая машина" ${at<CAR.length-1?'':'disabled'}>›</button><div class="gdots">${dots}</div></div>
+   ${mine?`<div class="gstats"><div><b id="cv"></b>жетон с дороги</div><div><b id="ar"></b>ударов держит</div><div><b>${S.best} м</b>рекорд</div></div>
+   <div class="gtiles">${tiles}</div>
+   <button class="gold ggo" id="go">ПОГНАЛИ<small>бензин <span id="fuel"></span> баблоса</small></button>`
+   :`<p class="gnote">${canBuy?'Всё готово, можно брать.':at===own?`Прокачай все узлы на «${CAR[own-1][0]}», и она откроется.`:`Сначала открой «${CAR[at-1][0]}».`}</p>${canBuy?`<button class="gold ggo" id="newcar" data-cost="${CAR[at][2]}">КУПИТЬ<small>${n(CAR[at][2])} баблоса</small></button>`:`<button class="ghost ggo" id="backcar">К моей машине<small>${CAR[sel][0]}</small></button>`}`}`)){
+   const show=i=>{i=Math.max(0,Math.min(CAR.length-1,i));garView=i<S.gar.p.length?null:i;if(i<S.gar.p.length)S.gar.sel=i;save();draw()};
+   on('go',race);on('backcar',()=>show(S.gar.sel));
+   document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>show(at+ +b.dataset.step));
+   document.querySelectorAll('[data-dot]').forEach(b=>b.onclick=()=>show(+b.dataset.dot));
+   const box=$('view').querySelector('.gshow');let x0=null;box.onpointerdown=e=>{x0=e.clientX};box.onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)show(at+(e.clientX<x0?1:-1));x0=null};
    document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{const j=+b.dataset.part;if(pay(partPrice(S.gar.sel,gp()[j])))act(()=>gp()[j]++)});
-   if($('newcar'))on('newcar',()=>{const i=S.gar.p.length;if(!pay(CAR[i][2]))return;act(()=>{S.gar.p.push([0,0,0]);S.gar.sel=i});toast(`${CAR[i][0]} в гараже`)})}
-  $('cv').textContent=n(coinValue());$('fuel').textContent=n(fuelCost());$('ar').textContent=carHits()},
+   on('newcar',()=>{const i=S.gar.p.length;if(!pay(CAR[i][2]))return;garView=null;act(()=>{S.gar.p.push([0,0,0]);S.gar.sel=i});toast(`${CAR[i][0]} в гараже`)})}
+  if($('cv'))$('cv').textContent=n(coinValue());if($('fuel'))$('fuel').textContent=n(fuelCost());if($('ar'))$('ar').textContent=carHits()},
  party(){if(!paint(`<img class="pic" src="${ART.kabak}" alt="Братва гуляет в кабаке"><h2>Спустить баблос</h2>${PARTY.map((p,i)=>`<div class="row"><div><b>${p[0]}</b><small>${p[6]} Дух +${p[2]}% на ${p[3]} с, +${p[4]} респекта</small></div><button class="ghost buy" data-k="${i}" data-cost="${locked(p[0])?1e15:partyCost(p)}">${locked(p[0])?'С «'+RANKS[NEEDRANK[p[0]]][1]+'»':n(partyCost(p))}</button></div>`).join('')}
   <h2>Дружба с милицией</h2><div class="row"><div class="ico"><img src="${img(18)}" alt=""></div><div><b>Занести участковому</b><small>Наезд до нуля, 5 минут сам не растёт</small></div><button class="ghost buy" id="bribe" data-cost="${bribeCost()}">${n(bribeCost())}</button></div>`))return;
   document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const p=PARTY[+b.dataset.k],c=partyCost(p);if(locked(p[0]))return toast(needText(p[0]));if(!pay(c))return;bought(p[0]);act(()=>{S.morale=p[2];S.moraleT=p[3];addResp(p[4]);S.hurtT=0});sheet(`<img class="pic" src="${ART.kabak}" alt=""><p class="big">Гуляем!</p><p>Минус ${n(c)}. Дух +${p[2]}% на ${p[3]} секунд, +${p[4]} респекта.</p><button class="gold" data-x>Красиво жить не запретишь</button>`)});
@@ -1177,7 +1202,7 @@ const VIEW={
 };
 function goPath(){tab='path';$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
 function nav(){$('nav').innerHTML=TABS.map(([id,t])=>`<button data-t="${id}" aria-current="${id===tab}">${t}</button>`).join('');
- document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;cat='';$('view').dataset.html='';$('view').scrollTop=0;nav();draw()})}
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;cat='';garView=null;$('view').dataset.html='';$('view').scrollTop=0;nav();draw()})}
 /* ---------- карточки и стрелки ---------- */
 /* ---------- долг: тонкая полоса под доходом и расходом, по нажатию своё окно ---------- */
 const LTO={shark:'Долг Барыге',bank:'Долг банку',pledge:'Долг по залогу'};
