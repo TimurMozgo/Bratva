@@ -166,8 +166,8 @@ h3{font:700 16px O,sans-serif;margin:10px 0 6px;color:#e0b045}h3 small{font:400 
 .t1{--a:#3fae5a;--b:#14391f}.t2{--a:#3d8fe0;--b:#12294a}.t3{--a:#a05ce6;--b:#2c1650}.t4{--a:#e8483c;--b:#4d120e}.t5{--a:#ffc93c;--b:#5a3d05}
 .tf{--a:#ff5a1f;--b:#0a0604}
 .show.tf{box-shadow:0 0 18px #ff5a1f,inset 0 -30px 40px -10px #ff3b00aa}
-.donvid{display:block;width:100%;height:auto;max-height:78vh;object-fit:cover;flex-shrink:0;border-radius:18px;border:2px solid var(--a);background:#000}
-.show.dbig{width:100%;height:auto;aspect-ratio:4/5;max-height:78vh;flex-shrink:0;display:flex;align-items:center;justify-content:center}.show.dbig .obj{width:96%;height:auto;max-width:none;max-height:96%;object-fit:contain}.donno{filter:grayscale(1) brightness(.4)}
+.donvid{display:block;width:100%;height:auto;max-height:66vh;object-fit:cover;flex-shrink:0;border-radius:18px;border:2px solid var(--a);background:#000}
+.show.dbig{width:100%;height:auto;aspect-ratio:4/5;max-height:66vh;flex-shrink:0;display:flex;align-items:center;justify-content:center}.show.dbig .obj{width:96%;height:auto;max-width:none;max-height:96%;object-fit:contain}.donno{filter:grayscale(1) brightness(.4)}
 .dons{display:flex;flex-direction:column;gap:5px;margin:8px 0}
 .dons button{display:flex;justify-content:space-between;width:100%;text-align:left;color:#f3e7cc;font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--a);background:var(--b);opacity:.55}
 .dons button.done{opacity:.85}
@@ -1890,12 +1890,12 @@ function ringCard(i,all){const [name,,rank,v]=RINGS[i],have=S.rings[i],p=ringPri
  on('rbuy',()=>{if(S.worn===i)S.worn=null;else{if(!have){if(!pay(p))return;S.rings[i]=1;logEv('good',`Перстень ${name}`)}S.worn=i}save();draw();ringCard(i,all)})}
 /* ---------- перстень донатера: растёт от суммы настоящих платежей ---------- */
 function donSheet(back,pick){const lv=donLv(),sum=donated(),next=DON[lv+1],v=pick??Math.max(0,lv),mine=v<=lv;
- sheet(`${ART['don'+v+'_video']?`<video class="donvid ${DON[v][1]}" src="${ART['don'+v+'_video']}" poster="${ART['don'+v+'_poster']}" autoplay muted loop playsinline></video>`:`<div class="show mine dbig ${DON[v][1]}"><img class="obj ${mine?'':'donno'}" src="${ART['don'+v]}" alt=""></div>`}<h2>Перстень «Кормилец»</h2>
- <p class="dim">Только для тех, кто поддержал игру звёздами. Работает вместе с перстнем Золотого Сада.</p>
+ sheet(`${ART['don'+v+'_video']?`<video class="donvid ${DON[v][1]}" src="${ART['don'+v+'_video']}" poster="${ART['don'+v+'_poster']}" autoplay muted loop playsinline></video>`:`<div class="show mine dbig ${DON[v][1]}"><img class="obj ${mine?'':'donno'}" src="${ART['don'+v]}" alt=""></div>`}${mine?`<button class="gold" disabled>${v===lv?'Этот перстень твой':'Уже пройден'}</button>`:`<button class="gold" id="donBuy">Купить за ${n(DON[v][0]-sum)} ⭐</button>`}<h2>Перстень «Кормилец»</h2>
+ <p class="dim">Перстень остаётся навсегда, а оплаченные звёзды зачисляются тебе на счёт. Работает вместе с перстнем Золотого Сада.</p>
  <div class="dons">${DON.map(([need,cls],i)=>`<button class="${cls} ${i===v?'now':i<=lv?'done':''}" data-don="${i}"><b>${n(need)} ⭐</b><span>${i===lv?'твой':i<lv?'пройден':'смотреть'}</span></button>`).join('')}</div>
  <div class="donstat">${DKEY.map(([,name,sg],j)=>`<div><span>${name}</span><b class="up">${sg}${dpc(DON[v][2][j])}%</b></div>`).join('')}</div>
  <p>${sum?`Твой вклад: <b class="y">${n(sum)} ⭐</b>. `:''}${next?`${lv<0?'Чтобы получить, нужно':'До следующего вида ещё'} <b class="y">${n(next[0]-sum)} ⭐</b>.`:'Перстень на максимуме.'}</p>
- <button class="ghost" id="donBack">Назад</button>`,{tall:1});on('donBack',back);const dv=document.querySelector('.donvid');if(dv){dv.muted=true;const pl=dv.play();if(pl)pl.catch(()=>{})}document.querySelectorAll('[data-don]').forEach(b=>b.onclick=()=>donSheet(back,+b.dataset.don))}
+ <button class="ghost" id="donBack">Назад</button>`,{tall:1});on('donBack',back);on('donBuy',()=>payStars(DON[v][0]-sum,()=>{if(modal&&modal.querySelector('[data-don]'))donSheet(back,v)}));const dv=document.querySelector('.donvid');if(dv){dv.muted=true;const pl=dv.play();if(pl)pl.catch(()=>{})}document.querySelectorAll('[data-don]').forEach(b=>b.onclick=()=>donSheet(back,+b.dataset.don))}
 /* ---------- карта жилы и золотой прииск ---------- */
 const MINED=6000,PIECES=[['Победить старшего двора',()=>S.level>2],['Сковать что-нибудь в кузне',()=>S.forges>0||Object.keys(S.forged||{}).length>0],['Зайти за подгоном 7 дней',()=>dayNo()>=7,()=>`${Math.min(7,dayNo())} из 7`],['10 гонок дальше 150 метров',()=>S.races>=10,()=>`${Math.min(10,S.races)} из 10`]];
 const pieces=()=>PIECES.filter(p=>p[1]()).length;
