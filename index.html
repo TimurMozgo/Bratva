@@ -206,7 +206,7 @@ h2 .todebt{display:block;font:700 14px O,sans-serif;color:#ff6a5a}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.three button{font-size:13px;padding-left:4px;padding-right:4px}
 .door{display:flex;align-items:center;gap:10px;border:1px solid #7a2e27;background:#2a1311;border-radius:14px;padding:8px 10px;margin-top:4px}.door img{width:96px;flex-shrink:0}.door div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .sheet .took{margin:0;padding:0;list-style:none;text-align:left}.sheet .took li{padding:4px 0;border-bottom:1px solid #3a3026}
-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;padding-left:6px!important;padding-right:6px!important}nav button{font-size:11.5px!important;padding-left:0;padding-right:0}
+nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;padding-left:8px!important;padding-right:8px!important}nav button{font-size:13px!important;padding-left:0;padding-right:0}
 .face{margin:0;display:flex;flex-direction:column;align-items:center;border-radius:16px;overflow:hidden;background:radial-gradient(80% 70% at 50% 35%,#5a4520,#1d1915 75%);border:2px solid #e0b045;min-width:0}
 .face img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top}.face figcaption{width:100%;padding:4px 0 6px;background:#0d0b09;text-align:center}.face b{display:block;padding:0 3px;line-height:1.15;font:700 14px/1.15 O,sans-serif;color:#ffd97a}.face small{color:#a89e8c;font-size:11px}
 .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;animation:up .3s ease-out}.duel>span{font:700 18px O,sans-serif;color:#ff6a5a}
@@ -218,7 +218,10 @@ nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;pa
 #debt{display:flex;justify-content:space-between;gap:8px;margin:0 10px 5px;padding:3px 10px;border-radius:8px;border:1px solid #7a4038;font-size:12px;color:#f4ead2;white-space:nowrap;flex-shrink:0;background:linear-gradient(90deg,#3f5a2c var(--p,0%),#2a1512 var(--p,0%))}
 #debt[hidden]{display:none}#debt b{font-weight:700;color:#ff8a7a}#debt b::after{content:' ›';color:#f4ead2}#debt.late{background:#6a1d16;border-color:#ff6a5a}#debt.late b{color:#fff}
 .debtbig{font:700 34px O,sans-serif;color:#ff7a6b;margin:0}
-.door{flex-shrink:0;margin:0 0 6px}#ad[hidden]{display:none}
+.door{flex-shrink:0;margin:0 0 6px}.sheet .more,button.ghost.more{display:block;width:100%;text-align:left;padding:12px 16px}.more b{display:block;font-size:17px}.more small{display:block;opacity:.7;font:400 12px/1.3 sans-serif;margin-top:2px}.more[aria-current=true]{border-color:#e0b045}
+#topfab{position:fixed;left:max(6px,calc(50% - 214px));bottom:calc(134px + env(safe-area-inset-bottom));z-index:7;width:54px;height:54px;margin:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #e0b045;background:radial-gradient(circle at 50% 35%,#5a4518,#1d1508 75%);box-shadow:0 3px 8px #000b;color:#ffd97a}
+#topfab small{font:700 8.5px/1.1 O,sans-serif}body.inrace #topfab{bottom:calc(74px + env(safe-area-inset-bottom));display:none}
+#ad[hidden]{display:none}
 .promo{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px;padding:0 14px 0 6px;border-radius:16px;border:2px solid #e0b045;background:linear-gradient(120deg,#5a4316,#241c10);text-align:left;overflow:hidden;flex-shrink:0;box-shadow:0 0 14px #e0b04555}
 .promo img{height:118px;align-self:flex-end;flex-shrink:0}.promo span{flex:1;min-width:0;padding:6px 0}.promo b{display:block;font:700 18px O,sans-serif;color:#ffd97a}.promo small{display:block;color:#f4ead2;font-size:13px;margin:4px 0 8px}.promo em{display:inline-block;font:700 15px sans-serif;font-style:normal;color:#231703;background:#ffd36a;border-radius:8px;padding:5px 10px}
 .af{display:block;text-align:left;font-size:12px;color:#bfae8d;margin:6px 0}.field{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:9px;border-radius:9px;border:1px solid #5a4824;background:#0d0b09;color:#f4ead2;font:15px sans-serif}textarea.field{min-height:64px;resize:vertical}
@@ -974,7 +977,9 @@ function section(k,grid){if(k==='city')return cityHtml();if(k==='ath')return '<h
  return `<h2>${title}${k==='pt'&&indebtNow()?' <small class="todebt">доход уходит в долг</small>':''}</h2>`+(k==='men'?GROUPS.map(([g,note,ids])=>`<h3>${g} <small>${note}</small></h3>${grid(ids)}`).join(''):grid(catIds(k)))}
 function openCat(k){cat=k;const v=$('view');v.dataset.html='';v.scrollTop=0;$('app').classList.remove('compact');draw();v.scrollTop=0}
 /* ---------- экраны ---------- */
-const TABS=[['cards','Прокачка'],['race','Гонки'],['forge','Кузня'],['party','Кабак'],['bank','Банк'],['pals','Кореша']];
+const TABS=[['cards','Прокачка'],['race','Гонки'],['forge','Кузня'],['lead','Лидеры'],['more','Ещё']];
+/* редкие разделы убраны под «Ещё» */
+const MORE=[['party','Кабак','Гулянки: боевой дух и респект'],['bank','Банк','Займы, долги и барыга'],['pals','Кореша','Приглашения и чётки']];
 const EMOJI={26:'🕶️',27:'💍',28:'📟',30:'🔪',32:'🚕',33:'🥊',34:'🏚️',35:'🧹'};
 for(let i=20;i<36;i++)ART['c'+i]=ART['c'+i]||(i<26?ART['spot'+(i-19)]:i===29?ART.barsetka:i===31?ART.crow:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="78" font-size="76" text-anchor="middle">${EMOJI[i]}</text></svg>`));
 const img=i=>pic(i,S.stars[i]);
@@ -1247,8 +1252,11 @@ const VIEW={
    i===1?(S.level>2?bar('Пройден',1,1,'100%'):bar('Мест твоих',S.level>1?spotsMine():0,YARD)+`<small>Отжимай места и держи их пацанами.</small>`):`<small>${GUNS[i+1]?'Откроется '+GUNS[i+1]:'Своя новая механика'}</small>${bar('Прогресс',0,1,i<S.level?'скоро':'закрыт')}`}</div></div>${i===Math.min(S.level,LEVELS.length)-1?'<div id="liveSlot"></div><div id="statSlot"></div>':''}`).join('')}`);on('ranksBtn',ranks);liveDraw();statDraw()}
 };
 function goPath(){tab='path';$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
-function nav(){$('nav').innerHTML=TABS.map(([id,t])=>`<button data-t="${id}" aria-current="${id===tab}">${t}</button>`).join('');
- document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;cat='';garView=null;$('view').dataset.html='';$('view').scrollTop=0;nav();draw()})}
+function openTab(id){tab=id;cat='';garView=null;$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
+function moreSheet(){sheet(`<h2>Ещё</h2>${MORE.map(([id,t,d])=>`<button class="ghost more" data-go="${id}" aria-current="${id===tab}"><b>${t}</b><small>${d}</small></button>`).join('')}<button class="ghost" data-x>Закрыть</button>`);
+ modal.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{close();openTab(b.dataset.go)})}
+function nav(){const inMore=MORE.some(m=>m[0]===tab);$('nav').innerHTML=TABS.map(([id,t])=>`<button data-t="${id}" aria-current="${id===tab||(id==='more'&&inMore)}">${t}</button>`).join('');
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;if(id==='lead'||id==='more'){if(!busy&&!modal)(id==='lead'?leaders:moreSheet)()}else openTab(id)})}
 /* ---------- карточки и стрелки ---------- */
 /* ---------- долг: тонкая полоса под доходом и расходом, по нажатию своё окно ---------- */
 const LTO={shark:'Долг Барыге',bank:'Долг банку',pledge:'Долг по залогу'};
@@ -1808,6 +1816,23 @@ function mineTick(dt){const m=S.mine;{const over=busyMen()-S.y.men;if(over>0)m.g
  save();draw()}
 /* ---------- кто играет: Telegram, иначе наш пацан ---------- */
 const tgUser=()=>{try{return Telegram.WebApp.initDataUnsafe.user||null}catch{return null}};
+/* лидерборд берётся из той же таблицы: имя, звание, прокачка, баблос */
+async function leaders(){
+ const show=body=>sheet(`<h2>Лидерборд района</h2>${body}<button class="ghost" data-x>Закрыть</button>`);
+ if(!TRACK)return show('<p class="dim">Таблица ещё не подключена.</p>');
+ show('<p class="dim">Смотрим, кто поднялся…</p>');const mine=modal;
+ let html;try{const u=tgUser();let id=u?String(u.id):'';if(!id)id=localStorage.getItem('bratva_uid')||'';
+  const list=await(await fetch(TRACK+'?me='+encodeURIComponent(id))).json();
+  html=list.length?list.map((p,i)=>`<div class="row"><b>${i+1}</b><div><b>${esc(p.name)}${p.me?' (ты)':''}</b><small>${esc(p.rank)}, прокачка ${n(p.cards)}</small></div><b>${n(p.money)}</b></div>`).join(''):'<p class="dim">Пока пусто. Будь первым.</p>'}catch{html='<p class="dim">Нет связи с таблицей. Попробуй позже.</p>'}
+ if(modal===mine)show(html)}
+/* статистика заходов в Google Таблицу: пока адрес пустой, ничего не отправляется; в тестовом режиме тоже */
+const TRACK='';
+{let since=Date.now();
+ const who=()=>{const u=tgUser();if(u)return{id:String(u.id),name:[u.first_name,u.last_name].filter(Boolean).join(' '),nick:u.username?'@'+u.username:'',from:'Telegram'};
+  let id='';try{id=localStorage.getItem('bratva_uid');if(!id){id='web-'+Math.random().toString(36).slice(2,10);localStorage.setItem('bratva_uid',id)}}catch{id='web-?'}return{id,name:'',nick:'',from:'браузер'}};
+ const hit=(ev,min=0)=>{if(!TRACK||TEST)return;try{fetch(TRACK,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...who(),ev,min,level:S.level,money:S.money,best:S.best,rank:RANKS[myRank()][1],cards:S.stars.reduce((a,b)=>a+b,0)})}).catch(()=>{})}catch{}};
+ setTimeout(()=>hit('open'),3000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){const min=Math.round((Date.now()-since)/60000);if(min)hit('leave',min)}since=Date.now()})}
 /** Имя из Telegram, фото: купленное в «Прикиде», потом аватарка Telegram, потом наш пацан. */
 function me(){const u=tgUser();return {id:u?u.id:null,name:(u&&(u.first_name||u.username))||(S.own&&S.own.nick)||'Браток',photo:(S.own&&S.own.photo)||(u&&u.photo_url)||ART.me_face}}
 let meSrc='';
@@ -1940,9 +1965,9 @@ const TIPS=[
  {id:'rat',face:'warn',sel:'#tr',when:()=>!!S.traitor,title:'Крыса и стукач',text:'Завёлся гнилой. Крыса тянет баблос, стукач греет ментов. Жми, читай улики и не обвиняй наугад: за базар платят.'},
  {id:'lock',face:'point',sel:'.card .lockmark',when:()=>S.stars[0]>0,title:'Замок на карточке',text:'Нажми на карточку, там написано, что нужно. Всё по очереди: прокачай предыдущую вещь до 3 уровня, откроется следующая.'},
  {id:'heat',face:'warn',sel:'#heatbar',when:()=>S.heat>=40,title:'Ментовской наезд',text:'Шкала растёт сама и от любого шухера. Нажми на неё и занеси долю, а то будет облава. Связи наезд гасят.'},
- {id:'bank',face:'warn',sel:'[data-t="bank"]',when:()=>S.resp>=20,title:'Банк и барыга',text:'Можно взять баблос в долг. Отдавать с процентами, а за просрочку спросят.'},
+ {id:'bank',face:'warn',sel:'[data-t="more"]',when:()=>S.resp>=20,title:'Банк и барыга',text:'Банк лежит под кнопкой «Ещё». Можно взять баблос в долг. Отдавать с процентами, а за просрочку спросят.'},
  {id:'race',face:'point',sel:'[data-t="race"]',when:()=>S.fought>1&&S.stars[32]>0,title:'Гонки',text:'Гонка от ментов: собранные жетоны меняются на баблос. Тачки делают жетон дороже.'},
- {id:'party',face:'grin',sel:'[data-t="party"]',when:()=>S.fought>2,title:'Кабак',text:'Гулянка поднимает боевой дух и респект. С духом крутость выше.'},
+ {id:'party',face:'grin',sel:'[data-t="more"]',when:()=>S.fought>2,title:'Кабак',text:'Кабак лежит под кнопкой «Ещё». Гулянка поднимает боевой дух и респект. С духом крутость выше.'},
  {id:'boss',sel:'#boss',when:()=>S.resp>=50,title:'Босс уровня',text:'Прокачай все карточки до '+NEED+' уровня и заходи к боссу. Победишь, откроется следующий двор.'}];
 let tutShown='';
 const tutState=()=>S.tut||(S.tut={step:owned()?INTRO.length:0,seen:{},v:2});
