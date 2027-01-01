@@ -447,9 +447,6 @@ body.incat #ad,body.incat #packs{display:none}body.incat .cards{grid-template-co
 @media (prefers-reduced-motion:reduce){.live .soon .soonpics img{animation:none}.live .soon .soonpics img:first-child{opacity:1}}
 .yspot.mine.t1,.yspot.mine.t2,.yspot.mine.t3,.yspot.mine.t4,.yspot.mine.t5{border-color:var(--a);background:linear-gradient(var(--b),#1d1915 70%)}
 .yspot.mine.t4,.yspot.mine.t5{box-shadow:0 0 8px color-mix(in srgb,var(--a) 50%,transparent)}
-#callPal{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 20px);margin:4px 10px 0;padding:0 12px;min-height:40px;border-radius:12px;border:1px solid #ffe08a;background:linear-gradient(#f6cf63,#c98a1c);color:#231703;flex-shrink:0}#callPal b{font:700 17px O,sans-serif}#callPal small{font-size:12px}
-body.inrace #callPal{display:none}
-#tut .tpal{display:block;width:100%;margin-top:6px;padding:6px 0;font-size:12px;text-decoration:underline;color:#8a5a00;background:none;border:0;text-align:center}
 #app.compact #flow,#app.compact #heatbar{display:none}#app.compact header{padding-bottom:6px}#app.compact header small{display:none}#app.compact header div{padding:5px 8px}
 .ringrow.pahan{border-color:#5a4824;background:#0b0907}.ringrow.pahan img{filter:grayscale(1) brightness(.35)}.ringrow.pahan em{color:#a89e8c}
 .luxi.pahan{filter:grayscale(1) brightness(.35) drop-shadow(0 0 30px #4a3a1c)}.lux .luxbuy:disabled{opacity:.45}
@@ -457,7 +454,6 @@ body.inrace #callPal{display:none}
 <div id="app">
 <header><div><b id="m"></b><small id="ml">Баблос</small></div><div id="rbox" role="button"><b id="rs"></b><small id="rn">Шнырь</small></div><div><b id="en"></b><small id="ent">Стрелки</small></div><button id="me" aria-label="Личный кабинет"><img id="meImg" alt=""></button><button id="help" aria-label="Как играть">?</button></header>
 <button id="flow" aria-label="Доходы и расходы"><span>Доход <b class="up" id="inc"></b> в сек</span><span>Расход <b class="down" id="exp"></b> в сек</span></button>
-<button id="callPal"><b>Позвать кента</b><small>чётки вам обоим</small></button>
 <button id="debt" hidden><span id="debtL"></span><b id="debtR"></b></button>
 <div id="heatbar"><img id="nzUaz" alt=""><div><span><s id="nzName">Ментовской наезд</s><b id="nzPct">0%</b></span><u><i id="heat"></i></u></div><img id="nzCop" alt=""></div>
 <button id="ad"></button>
@@ -972,11 +968,11 @@ const act=fn=>{fn();save();draw()};
 const svg=body=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8683a"/><stop offset="1" stop-color="#4f2a14"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aab4bd"/><stop offset=".55" stop-color="#5b6670"/><stop offset="1" stop-color="#2c333a"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd48a"/><stop offset="1" stop-color="#3f7d3c"/></linearGradient></defs>${body}</svg>`);
 const note_=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect width="30" height="17" rx="2" fill="url(#g)" stroke="#1e3b1c" stroke-width="1.5"/><circle cx="15" cy="8.5" r="4.5" fill="none" stroke="#e8f6dc" stroke-width="1.5"/></g>`;
 const PACKS=[
- ['Портмоне',100,100000,()=>svg(`${note_(26,14,-9)}${note_(46,16,8)}<rect x="12" y="30" width="76" height="54" rx="9" fill="url(#l)" stroke="#2a1508" stroke-width="3"/><rect x="18" y="36" width="64" height="42" rx="5" fill="none" stroke="#e0b98a" stroke-width="1.4" stroke-dasharray="4 3"/><rect x="58" y="46" width="34" height="22" rx="7" fill="url(#l)" stroke="#2a1508" stroke-width="3"/><circle cx="69" cy="57" r="4.5" fill="#ffd97a" stroke="#6b4b10" stroke-width="1.5"/>`)],
- ['Барсетка',250,300000,()=>ART.barsetka],
- ['Сумка',500,700000,()=>svg(`${note_(22,22,-14)}${note_(42,17,2)}${note_(58,23,15)}<path d="M32 46C32 22 68 22 68 46" fill="none" stroke="#14171c" stroke-width="7"/><path d="M8 56Q10 40 28 40H72Q90 40 92 56L95 76Q95 86 84 86H16Q5 86 5 76Z" fill="#283552" stroke="#10151f" stroke-width="3"/><path d="M14 52H86" stroke="#c9ced6" stroke-width="2.5" stroke-dasharray="3 2"/><rect x="30" y="56" width="10" height="30" fill="#b3372f"/><rect x="60" y="56" width="10" height="30" fill="#b3372f"/>`)],
- ['Чемодан',1000,1600000,()=>svg(`<path d="M14 12H86L90 46H10Z" fill="url(#l)" stroke="#2a1508" stroke-width="3"/><path d="M21 19H79L82 40H18Z" fill="#6d2a24"/>${note_(12,38,-6)}${note_(38,34,4)}${note_(60,39,-3)}${note_(24,45,5)}${note_(50,46,-7)}<rect x="8" y="56" width="84" height="30" rx="6" fill="url(#l)" stroke="#2a1508" stroke-width="3"/><rect x="22" y="56" width="9" height="11" fill="#e0b045"/><rect x="69" y="56" width="9" height="11" fill="#e0b045"/><path d="M40 86v6h20v-6" fill="none" stroke="#2a1508" stroke-width="4"/>`)],
- ['Сейф',2500,5000000,()=>svg(`<rect x="10" y="10" width="68" height="78" rx="7" fill="url(#s)" stroke="#15191d" stroke-width="3"/><rect x="18" y="19" width="52" height="60" rx="3" fill="#161a1e"/><path d="M18 49H70" stroke="#6d7781" stroke-width="3"/>${note_(21,30,0)}${note_(40,28,0)}${note_(22,59,0)}${note_(39,62,0)}<path d="M70 17L93 24V84L70 80Z" fill="url(#s)" stroke="#15191d" stroke-width="3"/><circle cx="82" cy="52" r="8" fill="#e0b045" stroke="#6b4b10" stroke-width="2"/><path d="M82 45v14M75 52h14" stroke="#6b4b10" stroke-width="2"/><path d="M18 88v6M70 88v6" stroke="#15191d" stroke-width="7"/>`)]];
+ ['Портмоне',1,100000,()=>svg(`${note_(26,14,-9)}${note_(46,16,8)}<rect x="12" y="30" width="76" height="54" rx="9" fill="url(#l)" stroke="#2a1508" stroke-width="3"/><rect x="18" y="36" width="64" height="42" rx="5" fill="none" stroke="#e0b98a" stroke-width="1.4" stroke-dasharray="4 3"/><rect x="58" y="46" width="34" height="22" rx="7" fill="url(#l)" stroke="#2a1508" stroke-width="3"/><circle cx="69" cy="57" r="4.5" fill="#ffd97a" stroke="#6b4b10" stroke-width="1.5"/>`)],
+ ['Барсетка',3,300000,()=>ART.barsetka],
+ ['Сумка',5,700000,()=>svg(`${note_(22,22,-14)}${note_(42,17,2)}${note_(58,23,15)}<path d="M32 46C32 22 68 22 68 46" fill="none" stroke="#14171c" stroke-width="7"/><path d="M8 56Q10 40 28 40H72Q90 40 92 56L95 76Q95 86 84 86H16Q5 86 5 76Z" fill="#283552" stroke="#10151f" stroke-width="3"/><path d="M14 52H86" stroke="#c9ced6" stroke-width="2.5" stroke-dasharray="3 2"/><rect x="30" y="56" width="10" height="30" fill="#b3372f"/><rect x="60" y="56" width="10" height="30" fill="#b3372f"/>`)],
+ ['Чемодан',10,1600000,()=>svg(`<path d="M14 12H86L90 46H10Z" fill="url(#l)" stroke="#2a1508" stroke-width="3"/><path d="M21 19H79L82 40H18Z" fill="#6d2a24"/>${note_(12,38,-6)}${note_(38,34,4)}${note_(60,39,-3)}${note_(24,45,5)}${note_(50,46,-7)}<rect x="8" y="56" width="84" height="30" rx="6" fill="url(#l)" stroke="#2a1508" stroke-width="3"/><rect x="22" y="56" width="9" height="11" fill="#e0b045"/><rect x="69" y="56" width="9" height="11" fill="#e0b045"/><path d="M40 86v6h20v-6" fill="none" stroke="#2a1508" stroke-width="4"/>`)],
+ ['Сейф',25,5000000,()=>svg(`<rect x="10" y="10" width="68" height="78" rx="7" fill="url(#s)" stroke="#15191d" stroke-width="3"/><rect x="18" y="19" width="52" height="60" rx="3" fill="#161a1e"/><path d="M18 49H70" stroke="#6d7781" stroke-width="3"/>${note_(21,30,0)}${note_(40,28,0)}${note_(22,59,0)}${note_(39,62,0)}<path d="M70 17L93 24V84L70 80Z" fill="url(#s)" stroke="#15191d" stroke-width="3"/><circle cx="82" cy="52" r="8" fill="#e0b045" stroke="#6b4b10" stroke-width="2"/><path d="M82 45v14M75 52h14" stroke="#6b4b10" stroke-width="2"/><path d="M18 88v6M70 88v6" stroke="#15191d" stroke-width="7"/>`)]];
 const packSum=i=>PACKS[i][2]*Math.pow(10,S.level-1);
 /* столбик целиком только на «Прокачке», на других вкладках он не закрывает цифры */
 let packTab='',packTmp=false;
@@ -1969,10 +1965,7 @@ const who=()=>{const u=tgUser();if(u)return{id:String(u.id),name:[u.first_name,u
  let id='';try{id=localStorage.getItem('bratva_uid');if(!id){id='web-'+Math.random().toString(36).slice(2,10);localStorage.setItem('bratva_uid',id)}}catch{id='web-?'}return{id,name:'',nick:'',from:'браузер'}};
 const startRef=()=>{try{const m=/^ref_(\d+)$/.exec(Telegram.WebApp.initDataUnsafe.start_param||'');return m?m[1]:''}catch{return ''}};
 let since=Date.now();
-/* неполная минута не сгорает: копится между заходами, пока не наберётся целая */
-let spare=0;try{spare=Math.min(6e5,Math.max(0,+localStorage.getItem('bratva_spare')||0))}catch{}
-const bank=()=>{const t=Date.now();spare+=Math.max(0,t-since);since=t;try{localStorage.setItem('bratva_spare',spare)}catch{}};
-const passed=()=>{bank();const min=Math.floor(spare/60000);spare-=min*60000;try{localStorage.setItem('bratva_spare',spare)}catch{}return min};
+const passed=()=>{const min=Math.floor((Date.now()-since)/60000);since+=min*60000;return min};
 /* что уже ушло в таблицу и когда */
 let sentAt=0,sentSig='';
 const progress=()=>S.level+'|'+myInv();
@@ -2017,7 +2010,7 @@ async function sync(){if(!TRACK||TEST)return;let d;try{d=await(await fetch(TRACK
  else draw()}
 setTimeout(()=>hit('open'),3000);setTimeout(sync,6000);
 /* купил или прокачал: шлём сразу, но не чаще раза в 30 секунд */
-setInterval(()=>{if(!document.hidden)bank();if(!document.hidden&&sentAt&&Date.now()-sentAt>=30e3&&progress()!==sentSig)hit('ping',passed())},5000);
+setInterval(()=>{if(!document.hidden&&sentAt&&Date.now()-sentAt>=30e3&&progress()!==sentSig)hit('ping',passed())},5000);
 setInterval(()=>{if(!document.hidden){hit('ping',passed());sync()}},300e3);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hit('leave',passed());else{since=Date.now();sync()}});
 /* ---------- имя бригады ---------- */
@@ -2032,14 +2025,11 @@ function gangSheet(){sheet(`<h2>Как зовут твою бригаду?</h2><
 const LADDER=[[10,'Звание «Вербовщик» в «Лидерах»'],[25,'Свой цвет и значок бригады'],[50,'Перстень вербовщика: +10% к доходу'],[100,'«Крёстный отец»: первая строка в «Лидерах» и 1% с кентов']];
 const BADGES=['★','♛','♠','⚔','☠'];
 function palsHead(){const k=S.refN||0;return `<p class="dim">Бригада «${esc(S.gang||'без имени')}». Кент засчитан, когда назовёт бригаду и поиграет 10 минут: вам обоим по чёткам.</p><button class="gold" id="invite">Позвать кента</button><p>Привёл: <b class="y">${k}</b></p>${LADDER.map(([q,t])=>`<div class="row"><b class="${k>=q?'up':''}">${k>=q?'✓':q}</b><small>${t}</small></div>`).join('')}${k>=25?`<p class="dim">Значок у твоей бригады:</p><div class="row2">${BADGES.map(b=>`<button class="${S.badge===b?'gold':'ghost'}" data-badge="${b}">${b}</button>`).join('')}</div>`:''}`}
-$('callPal').onclick=palInvite;
 function palsBind(){on('invite',palInvite);document.querySelectorAll('[data-badge]').forEach(b=>b.onclick=()=>{act(()=>{S.badge=b.dataset.badge});hit('ping')})}
 let carding=false;
 /* кенту уходит карточка с картинкой и кнопкой; на старом Telegram или без ответа сервера уходит обычная ссылка */
-async function palInvite(){if(!tgUser())return toast('Открой игру в Телеграме, тогда будет своя ссылка');if(carding)return;
- /* имя бота приходит из таблицы: в первые секунды после входа его ещё нет */
- if(!S.bot){carding=true;toast('Готовлю приглашение…');try{await sync()}finally{carding=false}if(!S.bot)return toast('Нет связи. Попробуй ещё раз через минуту')}
- const tg=Telegram.WebApp;
+async function palInvite(){if(!tgUser())return toast('Открой игру в Телеграме, тогда будет своя ссылка');if(!S.bot)return toast('Ссылка заработает, когда подключим бота игры');
+ const tg=Telegram.WebApp;if(carding)return;
  if(TRACK&&tg.shareMessage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){carding=true;toast('Готовлю приглашение…');
   try{const d=await(await fetch(TRACK+'?card='+encodeURIComponent(who().id)+'&gang='+encodeURIComponent(S.gang||''))).json();if(d&&d.id){tg.shareMessage(d.id);return}}catch{}finally{carding=false}}
  openUrl('https://t.me/share/url?url='+encodeURIComponent(`https://t.me/${S.bot}?startapp=ref_${who().id}`)+'&text='+encodeURIComponent(`Моя бригада «${S.gang}» держит район. Заходи, назови свою, с меня чётки.`))}
@@ -2200,11 +2190,10 @@ function tut(){if(busy||modal)return tutEnd();
  const box=$('tut'),first=tutShown!==x.key;
  if(first){if($('view').contains(el))el.scrollIntoView({block:'center'});
   const act=x.tap&&!x.done();if(act)u.was=x.key;
-  box.innerHTML=`<i class="sh"></i><i class="sh"></i><i class="sh"></i><i class="sh"></i><i class="ring"></i><div class="say"><img src="${ART['ded_'+(x.face||(x.tap?'point':'talk'))]}" alt=""><div><p>${x.title?`<b>${x.title}</b>`:''}<span></span></p><div class="row2">${x.sponsor?`<a class="tex" href="${esc(BOT)}" target="_blank" rel="noopener">${esc(BOTNAME)}</a>`:x.intro?'<button class="tskip">Пропустить обучение</button>':'<span></span>'}${act?'<em>Жми на подсвеченное</em>':'<button class="gold next">Понял</button>'}</div>${x.intro?'<button class="tpal">Позвать кента</button>':''}</div></div>`;
+  box.innerHTML=`<i class="sh"></i><i class="sh"></i><i class="sh"></i><i class="sh"></i><i class="ring"></i><div class="say"><img src="${ART['ded_'+(x.face||(x.tap?'point':'talk'))]}" alt=""><div><p>${x.title?`<b>${x.title}</b>`:''}<span></span></p><div class="row2">${x.sponsor?`<a class="tex" href="${esc(BOT)}" target="_blank" rel="noopener">${esc(BOTNAME)}</a>`:x.intro?'<button class="tskip">Пропустить обучение</button>':'<span></span>'}${act?'<em>Жми на подсвеченное</em>':'<button class="gold next">Понял</button>'}</div></div></div>`;
   box.hidden=false;tutShown=x.key;
   const next=box.querySelector('.next');if(next)next.onclick=()=>tutNext(x);
   const ex=box.querySelector('.tex');if(ex)ex.onclick=e=>{e.preventDefault();openUrl(BOT)};
-  const pal=box.querySelector('.tpal');if(pal)pal.onclick=palInvite;
   const skip=box.querySelector('.tskip');if(skip)skip.onclick=()=>{u.off=true;save();tutEnd();toast('Обучение выключено. Всё есть под кнопкой «?»')};
   const out=box.querySelector('p span');let k=0;clearInterval(tut.type);tut.type=setInterval(()=>{out.textContent=x.text.slice(0,k+=2);if(k>=x.text.length)clearInterval(tut.type)},22)}
  /* подсветка держится за кнопку, даже когда список перерисовался */
