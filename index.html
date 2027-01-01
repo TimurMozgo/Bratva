@@ -1917,8 +1917,11 @@ const who=()=>{const u=tgUser();if(u)return{id:String(u.id),name:[u.first_name,u
  let id='';try{id=localStorage.getItem('bratva_uid');if(!id){id='web-'+Math.random().toString(36).slice(2,10);localStorage.setItem('bratva_uid',id)}}catch{id='web-?'}return{id,name:'',nick:'',from:'браузер'}};
 const startRef=()=>{try{const m=/^ref_(\d+)$/.exec(Telegram.WebApp.initDataUnsafe.start_param||'');return m?m[1]:''}catch{return ''}};
 let since=Date.now();
-const passed=()=>{const min=Math.round((Date.now()-since)/60000);if(min)since=Date.now();return min};
-function hit(ev,min=0){if(!TRACK||TEST)return;const x=S.turfNext;try{fetch(TRACK,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...who(),ev,min,level:S.level,money:S.money,best:S.best,rank:RANKS[myRank()][1],cards:S.stars.reduce((a,b)=>a+b,0),
+const passed=()=>{const min=Math.floor((Date.now()-since)/60000);since+=min*60000;return min};
+/* что уже ушло в таблицу и когда */
+let sentAt=0,sentSig='';
+const progress=()=>S.level+'|'+myInv();
+function hit(ev,min=0){if(!TRACK||TEST)return;sentAt=Date.now();sentSig=progress();const x=S.turfNext;try{fetch(TRACK,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...who(),ev,min,level:S.level,money:S.money,best:S.best,rank:RANKS[myRank()][1],cards:S.stars.reduce((a,b)=>a+b,0),
  gang:S.gang||'',ref:startRef(),badge:(S.refN||0)>=25?S.badge||'':'',raidAt:x?x.at:0,raidWho:x?x.who:'',raidPoint:x?CARDS[x.i].name:'',inv:myInv()})}).catch(()=>{})}catch{}}
 /* что насчитала таблица: кто пришёл по ссылке, чьи бригады наезжают, имя бота */
 async function sync(){if(!TRACK||TEST)return;let d;try{d=await(await fetch(TRACK+'?sync='+encodeURIComponent(who().id))).json()}catch{return}
@@ -1932,6 +1935,8 @@ async function sync(){if(!TRACK||TEST)return;let d;try{d=await(await fetch(TRACK
  else if(d.joined&&!S.joinGift){S.joinGift=1;podgon('Ты пришёл по ссылке кента')}
  else draw()}
 setTimeout(()=>hit('open'),3000);setTimeout(sync,6000);
+/* купил или прокачал: шлём сразу, но не чаще раза в 30 секунд */
+setInterval(()=>{if(!document.hidden&&sentAt&&Date.now()-sentAt>=30e3&&progress()!==sentSig)hit('ping',passed())},5000);
 setInterval(()=>{if(!document.hidden){hit('ping',passed());sync()}},300e3);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hit('leave',passed());else{since=Date.now();sync()}});
 /* ---------- имя бригады ---------- */
