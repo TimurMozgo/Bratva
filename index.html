@@ -1008,7 +1008,7 @@ const HOME='https://timurmozgo.github.io/menyala/',today=()=>new Date().toDateSt
 /* обменник живёт в боте; HOME остаётся только для файла с курсом */
 /* рекламные блоки правятся из menyala-reklama.html: она делает ads.json, он лежит рядом с обменником */
 const ADDRAFT='bratva_ads_draft',GHKEY='bratva_ghkey',ls=k=>{try{return localStorage.getItem(k)||''}catch{return ''}};
-const ADDEF={link:'https://t.me/menyalastarsbot',
+const ADDEF={link:'https://t.me/MenyalaStarsBot?start=ref_9025074302',
  box:{title:'Барсетка от Менялы',text:'Бесплатный бокс и боевой дух бригаде',img:''},
  swap:{title:'Заноси крипту к Меняле',text:'Крипта за фиат. Stars на 30% дешевле',img:''},
  bank:{title:'Заноси крипту к Меняле',text:'Крипта за фиат. Telegram Stars на 30% дешевле.',img:''},
@@ -1018,7 +1018,7 @@ let AD,BOT,BOTNAME;
 /* пустое или кривое поле заменяется обычным: из файла берём только текст, картинки data: и https-ссылку */
 function setAds(j){j=j||{};const str=(v,d)=>typeof v==='string'&&v.trim()?v.trim():d,pic=v=>/^data:image\/(png|webp|jpeg);base64,[\w+\/=]+$/.test(v)?v:'';
  AD={};for(const k of ['box','swap','bank','sponsor']){const d=ADDEF[k],v=j[k]||{};AD[k]={title:str(v.title,d.title),text:str(v.text,d.text),img:pic(v.img)}}
- BOT=/^https:\/\/[^\s"'<>]+$/.test(j.link)&&!/aquadpuabot/i.test(j.link)?j.link:ADDEF.link; // старый адрес бота из сохранённой рекламы не берём
+ BOT=/^https:\/\/[^\s"'<>]+$/.test(j.link)&&!/aquadpuabot|menyalastarsbot\/?$/i.test(j.link)?j.link:ADDEF.link; // старый адрес бота из сохранённой рекламы не берём
  const m=/^https:\/\/t\.me\/(\w+)$/.exec(BOT);BOTNAME=m?'@'+m[1]:new URL(BOT).hostname}
 const RATEWAIT=3*3600e3,SLIDE=5000,FRESH=24*3600e3;
 /* курс берём из файла рядом с обменником; нет файла или старше суток: слайда с курсом нет */
