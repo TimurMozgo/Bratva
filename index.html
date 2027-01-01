@@ -1896,7 +1896,7 @@ function donSheet(back,pick){const lv=donLv(),sum=donated(),next=DON[lv+1],v=pic
  <div class="dons">${DON.map(([need,cls],i)=>`<button class="${cls} ${i===v?'now':i<=lv?'done':''}" data-don="${i}"><b>${n(need)} ⭐</b><span>${i===lv?'твой':i<lv?'пройден':'смотреть'}</span></button>`).join('')}</div>
  <div class="donstat">${DKEY.map(([,name,sg],j)=>`<div><span>${name}</span><b class="up">${sg}${dpc(DON[v][2][j])}%</b></div>`).join('')}</div>
  <p>${sum?`Твой вклад: <b class="y">${n(sum)} ⭐</b>. `:''}${next?`${lv<0?'Чтобы получить, нужно':'До следующего вида ещё'} <b class="y">${n(next[0]-sum)} ⭐</b>.`:'Перстень на максимуме.'}</p>
- <button class="ghost" id="donBack">Назад</button>`,{tall:1});on('donBack',back);on('donBuy',()=>payStars(DON[v][0]-sum,()=>{if(modal&&modal.querySelector('[data-don]'))donSheet(back,v)}));const dv=document.querySelector('.donvid');if(dv){dv.muted=true;const pl=dv.play();if(pl)pl.catch(()=>{})}document.querySelectorAll('[data-don]').forEach(b=>b.onclick=()=>donSheet(back,+b.dataset.don))}
+ <button class="ghost" id="donBack">Назад</button>`,{tall:1});on('donBack',back);on('donBuy',()=>payStars(DON[v][0]-sum,()=>{if(modal&&modal.querySelector('[data-don]'))donSheet(back,v)}));freshPaid(()=>donSheet(back,v));const dv=document.querySelector('.donvid');if(dv){dv.muted=true;const pl=dv.play();if(pl)pl.catch(()=>{})}document.querySelectorAll('[data-don]').forEach(b=>b.onclick=()=>donSheet(back,+b.dataset.don))}
 /* ---------- карта жилы и золотой прииск ---------- */
 const MINED=6000,PIECES=[['Победить старшего двора',()=>S.level>2],['Сковать что-нибудь в кузне',()=>S.forges>0||Object.keys(S.forged||{}).length>0],['Зайти за подгоном 7 дней',()=>dayNo()>=7,()=>`${Math.min(7,dayNo())} из 7`],['10 гонок дальше 150 метров',()=>S.races>=10,()=>`${Math.min(10,S.races)} из 10`]];
 const pieces=()=>PIECES.filter(p=>p[1]()).length;
@@ -1970,13 +1970,20 @@ const progress=()=>S.level+'|'+myInv();
 function hit(ev,min=0){if(!TRACK||TEST)return;sentAt=Date.now();sentSig=progress();const x=S.turfNext;try{fetch(TRACK,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...who(),ev,min,level:S.level,money:S.money,best:S.best,rank:RANKS[myRank()][1],cards:S.stars.reduce((a,b)=>a+b,0),
  gang:S.gang||'',ref:startRef(),badge:(S.refN||0)>=25?S.badge||'':'',raidAt:x?x.at:0,raidWho:x?x.who:'',raidPoint:x?CARDS[x.i].name:'',inv:myInv()})}).catch(()=>{})}catch{}}
 /* купленные звёзды считает таблица: добавляем только то, чего в игре ещё нет */
-const applyPaid=(total,back)=>{const was=donLv();if(back!=null)S.donBack=back;const add=(total||0)-(S.paidSeen||0);if(add>0){S.xtr=(S.xtr||0)+add;S.paidSeen=total;save()}const lv=donLv();if(lv>was)toast(was<0?'Перстень «Кормилец» твой!':'Перстень «Кормилец» подрос!');return add>0};
+const applyPaid=(total,back)=>{const was=donLv();if(back!=null)S.donBack=back;const add=(total||0)-(S.paidSeen||0);if(add>0){S.xtr=(S.xtr||0)+add;S.paidSeen=total;save()}
+ /* вернули деньги: забираем и игровые звёзды, один раз за каждый возврат */
+ const gone=(back||0)-(S.backSeen||0);if(back!=null&&gone>0){S.xtr=Math.max(0,(S.xtr||0)-gone);S.backSeen=back;save()}const lv=donLv();if(lv>was)toast(was<0?'Перстень «Кормилец» твой!':'Перстень «Кормилец» подрос!');return add>0};
 let paying=false;
 /* перед счётом — наша реклама: игрок идёт к Меняле или платит сразу */
 function menyalaFirst(need){return new Promise(done=>{if($('#promo'))return done(false);const b=document.createElement('div');b.id='promo';
- b.innerHTML=`<section class="promobox" role="dialog" aria-modal="true"><h2>Stars на 30% дешевле</h2><p>Не переплачивай: возьми звёзды у Менялы, а потом вернись и оплати ими.</p><button class="gold" id="promoGo">Купить у Менялы</button><button class="ghost" id="promoPay">Оплатить сейчас ${n(need)} ⭐</button><button class="promox" id="promoX">Отмена</button></section>`;
+ b.innerHTML=`<section class="promobox" role="dialog" aria-modal="true"><h2>К оплате ${n(need)} ⭐</h2><p>Сами звёзды у Менялы на 30% дешевле, чем в Телеграме. Возьми у него, вернись и оплати ими.</p><button class="gold" id="promoGo">Взять звёзды у Менялы</button><button class="ghost" id="promoPay">Оплатить сейчас ${n(need)} ⭐</button><button class="promox" id="promoX">Отмена</button></section>`;
  document.body.appendChild(b);const end=v=>{b.remove();done(v)};
  b.querySelector('#promoGo').onclick=()=>openUrl(BOT);b.querySelector('#promoPay').onclick=()=>end(true);b.querySelector('#promoX').onclick=()=>end(false)})}
+/* карточку перстня открыли: сразу спрашиваем таблицу про оплаты и возвраты */
+let paidAsked=0;
+async function freshPaid(redraw){if(!TRACK||TEST||Date.now()-paidAsked<5e3)return;paidAsked=Date.now();const was=donLv(),stars=S.xtr||0;
+ try{const d=await(await fetch(TRACK+'?sync='+encodeURIComponent(who().id))).json();if(!d||d.paid==null)return;applyPaid(d.paid,d.back);save()}catch{return}
+ if((donLv()!==was||(S.xtr||0)!==stars)&&modal&&modal.querySelector('[data-don]')){draw();redraw()}}
 async function payStars(need,then){if(paying)return;const w=window.Telegram&&Telegram.WebApp;
  if(!TRACK||!tgUser()||!w||!w.openInvoice)return toast('Звёзды можно купить только в игре внутри Telegram');
  if(!await menyalaFirst(need))return;if(paying)return;
