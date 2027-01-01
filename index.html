@@ -2026,7 +2026,12 @@ const LADDER=[[10,'Звание «Вербовщик» в «Лидерах»'],[
 const BADGES=['★','♛','♠','⚔','☠'];
 function palsHead(){const k=S.refN||0;return `<p class="dim">Бригада «${esc(S.gang||'без имени')}». Кент засчитан, когда назовёт бригаду и поиграет 10 минут: вам обоим по чёткам.</p><button class="gold" id="invite">Позвать кента</button><p>Привёл: <b class="y">${k}</b></p>${LADDER.map(([q,t])=>`<div class="row"><b class="${k>=q?'up':''}">${k>=q?'✓':q}</b><small>${t}</small></div>`).join('')}${k>=25?`<p class="dim">Значок у твоей бригады:</p><div class="row2">${BADGES.map(b=>`<button class="${S.badge===b?'gold':'ghost'}" data-badge="${b}">${b}</button>`).join('')}</div>`:''}`}
 function palsBind(){on('invite',palInvite);document.querySelectorAll('[data-badge]').forEach(b=>b.onclick=()=>{act(()=>{S.badge=b.dataset.badge});hit('ping')})}
-function palInvite(){if(!tgUser())return toast('Открой игру в Телеграме, тогда будет своя ссылка');if(!S.bot)return toast('Ссылка заработает, когда подключим бота игры');
+let carding=false;
+/* кенту уходит карточка с картинкой и кнопкой; на старом Telegram или без ответа сервера уходит обычная ссылка */
+async function palInvite(){if(!tgUser())return toast('Открой игру в Телеграме, тогда будет своя ссылка');if(!S.bot)return toast('Ссылка заработает, когда подключим бота игры');
+ const tg=Telegram.WebApp;if(carding)return;
+ if(TRACK&&tg.shareMessage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){carding=true;toast('Готовлю приглашение…');
+  try{const d=await(await fetch(TRACK+'?card='+encodeURIComponent(who().id)+'&gang='+encodeURIComponent(S.gang||''))).json();if(d&&d.id){tg.shareMessage(d.id);return}}catch{}finally{carding=false}}
  openUrl('https://t.me/share/url?url='+encodeURIComponent(`https://t.me/${S.bot}?startapp=ref_${who().id}`)+'&text='+encodeURIComponent(`Моя бригада «${S.gang}» держит район. Заходи, назови свою, с меня чётки.`))}
 /** Имя из Telegram, фото: купленное в «Прикиде», потом аватарка Telegram, потом наш пацан. */
 function me(){const u=tgUser();return {id:u?u.id:null,name:(u&&(u.first_name||u.username))||(S.own&&S.own.nick)||'Браток',photo:(S.own&&S.own.photo)||(u&&u.photo_url)||ART.me_face}}
