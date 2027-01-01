@@ -753,7 +753,7 @@ const basePower=()=>Math.round(Math.max(1,10+sum('shmot')+sum('gun')+sum('men')+
 const upkeep=(c,k)=>!k||c.cat==='pt'?0:Math.round(c.w*k*Math.pow(1.2,k-1)*(1+caste(c.i))*10)/10;
 const boost=()=>1+(S.moraleT>0?S.morale/100:0);
 const plGain=pct=>n(Math.round(income()/(1+cityPct()+gzPct())*pct)),plText=pct=>`+${Math.round(pct*100)}% к доходу, сейчас это +${plGain(pct)} в сек`;
-const income=()=>(1+rb('inc'))*(1+chB(0))*(1+cityPct()+gzPct())*(1+yardInc()+CARDS.reduce((a,c)=>a+(c.cat==='pt'?val(c,S.stars[c.i])*(S.turf[c.i]?1-CUT:1):0),0))*boost()*(has('role',3)?1.1:1);
+const income=()=>(1+rb('inc'))*(1+chB(0))*(1+cityPct()+gzPct())*(1+yardInc()+CARDS.reduce((a,c)=>a+(c.cat==='pt'?val(c,S.stars[c.i])*(S.turf[c.i]?1-CUT:1):0),0))*boost()*(has('role',3)?1.1:1)*((S.refN||0)>=50?1.1:1);
 const crewCost=()=>(cOn()?CIRC.eat:0)+athEat()+LAW[S.lw][5]+CARDS.reduce((a,c)=>a+upkeep(c,S.stars[c.i]),0)+S.y.men*MANKEEP,loanCost=()=>S.loan?Math.min(S.loan.rate,S.loan.left):0;
 /* чем дольше крыса не найдена, тем жирнее: +3% в минуту сложным процентом, потолок ×10 */
 const RATGROW=1.03,RATMAX=10,ratMult=()=>Math.min(RATMAX,Math.pow(RATGROW,((S.traitor&&S.traitor.age)||0)/60));
@@ -1181,11 +1181,11 @@ function statDraw(){const slot=$('statSlot');if(!slot)return;if(!STAT)STAT=statB
 const VIEW={
  pals(){const fr=S.friends||[];
   if(paint(`<div class="dealbox"><div><b>Бонус за сделку</b><small>${dealState()||'Поменяй у Менялы: доход ×2 и скидки'}</small></div><button class="gold" id="dealBtn">Получить</button></div>
-  <h2>Кореша</h2><p class="dim">Отправь корешу ссылку: как только он зайдёт, вам обоим сразу прилетит по чёткам.</p><button class="gold" id="invite">Отправить босяцкий подгон</button>
-  ${fr.length?fr.map(f=>`<div class="row"><b>${esc(f.name)}</b><small>${esc(f.rank||'')}</small></div>`).join(''):'<p class="dim">Пока никто не зашёл по твоей ссылке.</p>'}
+  <h2>Кореша</h2>${palsHead()}
+  ${fr.length?fr.map(f=>`<div class="row"><b>${esc(f.name)}</b><small>${f.ok?'в деле':'ещё не засчитан'}</small></div>`).join(''):'<p class="dim">Пока никто не зашёл по твоей ссылке.</p>'}
   <h2>Босяцкий подгон <small>тираж 1000</small></h2><div class="coll">${CHET.map((c,i)=>`<button class="chet" data-chet="${i}"><img src="${ART['chet'+i]}" alt=""><b>${c[0]}</b><small>${c[1]} +${chKoz(i)?6:3}%</small><em>${chKoz(i)?'козырные':chN(i)?'есть ×'+chN(i):'ещё нет'}</em></button>`).join('')}</div>
-  <p class="dim">Выдаются по кругу. 4 одинаковых перековываются в Кузне в козырные (+6%), полный набор из разных даёт ещё +5% к крутости.</p>`)){
-   on('dealBtn',dealSheet);on('invite',()=>toast('Ссылка заработает, когда у игры будет бот и сервер'));
+  <p class="dim">Падают одного вида, пока не хватит на крафт, потом следующий. Лишние меняются на баблос. 4 одинаковых перековываются в Кузне в козырные (+6%), полный набор из разных даёт ещё +5% к крутости.</p>`)){
+   on('dealBtn',dealSheet);palsBind();
    document.querySelectorAll('[data-chet]').forEach(x=>x.onclick=()=>{const i=+x.dataset.chet,c=CHET[i];sheet(`<div class="live">${liveItem('chet'+i)}</div><h2>${c[0]}</h2><p>${c[1]} +${chKoz(i)?6:3}%. ${chKoz(i)?'Козырные.':chN(i)?'У тебя '+chN(i)+' шт.':'У тебя пока нет.'}</p><p class="dim">Приходят за приглашённого кореша. Четыре одинаковых перековываются в козырные.</p><button class="gold" data-x>Понял</button>`,{tall:1})})}},
  cards(){const got=ready(),all=got===CARDS.length;
   const grid=ids=>`<div class="cards">${ids.map(i=>CARDS[i]).map(c=>{const k=S.stars[c.i];const f=caste(c.i);return `<button class="card ${f?'fallen':k?'mine t'+tier(k):''} ${jailed(c.i)?'jailed':''}" data-c="${c.i}">${f?fallStamp(c.i):stamp(c.i)}${jailed(c.i)?grate():''}${S.turf[c.i]?'<span class="krysha">Крышуют −30%</span>':''}<img src="${pic(c.i,k)}" alt=""><b>${c.name}</b>${stars(k)}${TRAITS[c.i]?`<span class="mini">${pcts(c.i,k).map((v,j)=>`<span>${PSHORT[j]}${pc(v)}</span>`).join('')}</span>`:''}<em data-cost="${f?ransom(c.i):!k&&(c.i in GUARD||blocked(c))?1e15:k<STARS?price(c,k):1e15}">${f?'Отмазать: '+n(ransom(c.i)):jailed(c.i)?'Выкупить: '+n(bailFighter(c.i)):blocked(c)?'<span class="lockmark">🔒</span> Закрыто':!k&&c.i in GUARD?(GUARD[c.i]?'Отжать: '+n(GUARD[c.i]):'Забрать'):k<STARS?n(price(c,k)):'Максимум'}</em></button>`}).join('')}</div>`;
@@ -1304,23 +1304,35 @@ function itemCard(c,k){const more=k<STARS,pt=c.cat==='pt',gear=c.cat==='shmot'||
 /* сразу пять уровней: цена суммой */
 const stepN=(c,k)=>Math.min(5,STARS-k),priceN=(c,k)=>Array.from({length:stepN(c,k)},(_,j)=>price(c,k+j)).reduce((a,x)=>a+x,0);
 /* ---------- чужие наезжают на точки в любое время, даже пока игрока нет ---------- */
-const CUT=.3,TURFMAX=3,TURFMIN=3,CREWS=['Вокзальные','Рыночные','Заречные','Братья Косые','Шпана с Химмаша','Бригада Лысого','Парковские','Общаговские'];
+const CUT=.3,TURFMAX=3,TURFMIN=3,CREWS=['Амурские волки','Парусная братва','Левобережные','Беспощадная Диевка','Чечеловские бойцы','Красный Камень','Тополиные короли','Победовская стая','Самарские хозяева','Игреньские медведи','Кайдакская бригада','Мандрыковские','Таромская братва','Новокодацкие','Нагорные','Гроза Подстанции'];
 const turfGap=()=>(4+2*Math.random())*3600e3,myPoints=()=>CARDS.filter(c=>c.cat==='pt'&&S.stars[c.i]);
 const winCash=c=>Math.max(50,Math.round(val(c,S.stars[c.i])*1800)),buyoutCost=c=>Math.max(50,Math.round(val(c,S.stars[c.i])*3600));
-/** Один наезд: стрелка решается без игрока, кто круче, тот и прав. */
-function turfHit(){const free=myPoints().filter(c=>!S.turf[c.i]);if(!free.length)return;
- /* жирные точки выбирают чаще */
+/* наезд назначается заранее, чтобы бот мог о нём написать; на ответ два часа, иначе точка отжата */
+const ALARM=2*3600e3;
+const gangPick=()=>{const l=S.foes&&S.foes.length?S.foes:CREWS;return l[Math.floor(Math.random()*l.length)]};
+/* только днём: с 10 до 21 по часам игрока */
+const dayTime=t=>{const d=new Date(t),h=d.getHours();if(h>=10&&h<21)return t;if(h>=21)d.setDate(d.getDate()+1);d.setHours(10,Math.floor(Math.random()*50),0,0);return +d};
+function turfPlan(from){const free=myPoints().filter(c=>!S.turf[c.i]);if(!free.length||Object.keys(S.turf).length>=TURFMAX){S.turfNext=null;return}
  let r=Math.random()*free.reduce((a,c)=>a+val(c,S.stars[c.i]),0);const c=free.find(x=>(r-=val(x,S.stars[x.i]))<=0)||free[0];
- const who=CREWS[Math.floor(Math.random()*CREWS.length)],str=Math.max(1,Math.round(mine()*(.7+.6*Math.random())));
- if(str>mine()){if(Object.keys(S.turf).length>=TURFMAX)return;S.turf={...S.turf,[c.i]:{who,str}};S.turfNews.push({i:c.i,who,lost:1});tot().lost++;logEv('crew',`${who} сели на «${c.name}»`)}
- else{const cash=winCash(c);S.money+=cash;addResp(5);S.turfNews.push({i:c.i,who,cash});tot().held++;logEv('good',`Отбились на «${c.name}»`)}}
+ S.turfNext={i:c.i,who:gangPick(),str:Math.max(1,Math.round(mine()*(.7+.6*Math.random()))),at:dayTime(from+turfGap())}}
+function turfSeize(){const x=S.turfNext,c=CARDS[x.i];if(!S.stars[x.i]||S.turf[x.i])return;const fine=Math.max(0,Math.min(Math.round(S.money*.1),buyoutCost(c)));S.money-=fine;
+ S.turf={...S.turf,[x.i]:{who:x.who,str:x.str}};S.turfNews.push({i:x.i,who:x.who,lost:1,fine});tot().lost++;logEv('crew',`${x.who} отжали «${c.name}»`)}
+const turfOn=()=>!!(S.turfNext&&Date.now()>=S.turfNext.at);
+let alarmNext=0;
+function turfAlarm(){const x=S.turfNext;if(!turfOn()||modal||busy)return;const c=CARDS[x.i],d=Math.round(x.str/(1+FOE.pipe.pct/100)),fst=FOEST[x.i%FOEST.length],left_=x.at+ALARM-Date.now();alarmNext=Date.now()+5*60e3;
+ sheet(`<div class="show"><img class="obj" src="${img(x.i)}" alt=""></div><h2>На «${c.name}» наехали «${esc(x.who)}»</h2><p>Есть ещё <b class="y">${left(left_)}</b>. Не отобьёшься, точку отожмут и снимут баблос.</p>${versus(d,'pipe','чужие',fst)}<p>Шанс: <b>${Math.round(odds(d,'pipe',fst)*100)}%</b></p><button class="gold" id="go" ${S.energy<1?'disabled':''}>${S.energy<1?'Стрелки кончились':'Отбиться за '+n(strelkaCost())}</button>${S.energy<1?noEnergy():''}<button class="ghost" data-x>Позже</button>`,{tall:1});
+ pickArm(()=>{close();turfAlarm()});
+ on('buy',()=>{if(pay(energyCost())){bought('energy');act(()=>{S.energy++;close();turfAlarm()})}});
+ on('go',()=>{if(!turfOn())return close();pay(strelkaCost())&&fight(`Наезд на «${c.name}»`,d,'pipe',false,()=>{S.turfNext=null;addResp(8);const cash=winCash(c);S.money+=cash;tot().held++;logEv('good',`Отбились на «${c.name}»`);return `«${x.who}» получили по шапке: +8 респекта и ${n(cash)} баблоса.`},ART.spot1,fst)})}
+/** Наезд прямо сейчас (кнопка теста). */
+function turfHit(){turfPlan(Date.now());if(S.turfNext){S.turfNext.at=Date.now();alarmNext=0}}
 function turfTick(){for(const i in S.turf)if(!S.stars[i])delete S.turf[i];
- if(myPoints().length<TURFMIN){S.turfAt=0;return}
- const now=Date.now();if(!S.turfAt){S.turfAt=now+turfGap();return}
- for(let k=0;k<8&&S.turfAt<=now;k++){turfHit();S.turfAt+=turfGap()}
- if(S.turfAt<=now)S.turfAt=now+turfGap()}
+ if(myPoints().length<TURFMIN){S.turfNext=null;return}
+ const now=Date.now();if(!S.turfNext||!S.stars[S.turfNext.i]){turfPlan(now);return}
+ for(let k=0;k<8&&S.turfNext&&now>=S.turfNext.at+ALARM;k++){const t=S.turfNext.at;turfSeize();turfPlan(t)}
+ if(turfOn()&&now>=alarmNext)turfAlarm()}
 function turfNews(){if(!S.turfNews.length||modal||busy)return;const list=S.turfNews.splice(0).slice(-8),bad=list.find(x=>x.lost&&S.turf[x.i]);save();
- sheet(`<h2>${bad?'На твои точки наехали':'Отбились!'}</h2>${list.map(x=>`<div class="row"><div class="ico"><img src="${img(x.i)}" alt=""></div><div><b>${CARDS[x.i].name}</b><small>${x.who}: ${x.lost?'сели на точку, берут 30%':'получили по шапке'}</small></div>${x.lost?'<b class="down">−30%</b>':`<b class="up">+${n(x.cash)}</b>`}</div>`).join('')}<p class="dim">${bad?'Пока не разберёшься, треть дохода с точки уходит им.':'За каждый отбитый наезд +5 респекта и баблос.'}</p>${bad?'<button class="gold" id="toTerki">На тёрки</button><button class="ghost" data-x>Потом</button>':'<button class="gold" data-x>Красава</button>'}`);
+ sheet(`<h2>${bad?'На твои точки наехали':'Отбились!'}</h2>${list.map(x=>`<div class="row"><div class="ico"><img src="${img(x.i)}" alt=""></div><div><b>${CARDS[x.i].name}</b><small>${esc(x.who)}: ${x.lost?'сели на точку, берут 30%'+(x.fine?', сняли '+n(x.fine):''):'получили по шапке'}</small></div>${x.lost?'<b class="down">−30%</b>':`<b class="up">+${n(x.cash)}</b>`}</div>`).join('')}<p class="dim">${bad?'Пока не разберёшься, треть дохода с точки уходит им.':'За каждый отбитый наезд +5 респекта и баблос.'}</p>${bad?'<button class="gold" id="toTerki">На тёрки</button><button class="ghost" data-x>Потом</button>':'<button class="gold" data-x>Красава</button>'}`);
  if(bad)on('toTerki',()=>terki(bad.i))}
 function terki(i){const t=S.turf[i],c=CARDS[i];if(!t)return card(i);const fst=FOEST[Math.max(0,CREWS.indexOf(t.who))%FOEST.length];const d=Math.round(t.str/(1+FOE.pipe.pct/100)),price_=buyoutCost(c),loss=val(c,S.stars[i])*CUT;
  const done=()=>{delete S.turf[i]};
@@ -1733,9 +1745,11 @@ const chN=i=>(S.chet||[])[i]||0,chKoz=i=>!!(S.chetK||[])[i],chHas=i=>chN(i)>0||c
 function chB(i){return chKoz(i)?.06:chN(i)?.03:0}
 function chSet(){return [0,1,2,3].every(chHas)?.05:0}
 function chAdd(i,d){const c=[0,1,2,3].map(chN);c[i]=Math.max(0,c[i]+d);S.chet=c}
-/* кореш зашёл по ссылке: сразу, по кругу. Настоящий вызов придёт с сервера */
-function podgon(who){const i=(S.invN||0)%4;act(()=>{S.invN=(S.invN||0)+1;chAdd(i,1);logEv('good',`Подгон: чётки ${CHET[i][0]} (${who} зашёл)`)});
- sheet(`<div class="live">${liveItem('chet'+i)}</div><h2 class="y">${CHET[i][0]}</h2><p>${who} зашёл по твоей ссылке. Вам обоим по подгону: ${CHET[i][1]} +${chKoz(i)?6:3}%.</p><button class="gold" data-x>От души</button>`,{tall:1})}
+/* кореш засчитан: чётки одного вида, пока не хватит на козырные; дальше баблос */
+function podgonOne(){const i=[0,1,2,3].find(k=>!chKoz(k)&&chN(k)<4);if(i!==undefined){chAdd(i,1);return {i}}const cash=Math.max(10000,Math.round(income()*600));S.money+=cash;return {cash}}
+function podgon(who,times=1){let got=[],cash=0,last=-1;act(()=>{for(let k=0;k<times;k++){const r=podgonOne();if(r.cash)cash+=r.cash;else{got.push(CHET[r.i][0]);last=r.i}}
+ S.invN=(S.invN||0)+times;logEv('good',`Подгон: ${who} ${got.length?'принёс чётки':'принёс баблос'}`)});
+ sheet(`${last>=0?`<div class="live">${liveItem('chet'+last)}</div>`:''}<h2 class="y">Подгон</h2><p>${who}.${got.length?` Чётки: <b>${[...new Set(got)].join(', ')}</b> ×${got.length}.`:''}${cash?` Баблос: <b class="y">+${n(cash)}</b>.`:''}</p><button class="gold" data-x>От души</button>`,{tall:1})}
 /* ---------- кабинет кузницы ---------- */
 const SET={bat:['nail','nail','tape','tape'],knk:['lead','lead','mold','bandage'],jak:['cloth','cloth','button','pattern'],tint:['film','film','disks','radio']};
 let fMode='recipe',slots=[null,null,null,null],forging=null;
@@ -1870,16 +1884,46 @@ async function leaders(){
  show('<p class="dim">Смотрим, кто поднялся…</p>');const mine=modal;
  let html;try{const u=tgUser();let id=u?String(u.id):'';if(!id)id=localStorage.getItem('bratva_uid')||'';
   const list=await(await fetch(TRACK+'?me='+encodeURIComponent(id))).json();
-  html=list.length?list.map((p,i)=>`<div class="row"><b>${i+1}</b><div><b>${esc(p.name)}${p.me?' (ты)':''}</b><small>${esc(p.rank)}, прокачка ${n(p.cards)}</small></div><b>${n(p.money)}</b></div>`).join(''):'<p class="dim">Пока пусто. Будь первым.</p>'}catch{html='<p class="dim">Нет связи с таблицей. Попробуй позже.</p>'}
+  html=list.length?list.map((p,i)=>`<div class="row"><b>${i+1}</b><div><b>${p.badge?'<span class="y">'+esc(p.badge)+'</span> ':''}${esc(p.name)}${p.me?' (ты)':''}</b><small>${p.title?'<span class="y">'+esc(p.title)+'</span>, ':''}${esc(p.rank)}, прокачка ${n(p.cards)}</small></div><b>${n(p.money)}</b></div>`).join(''):'<p class="dim">Пока пусто. Будь первым.</p>'}catch{html='<p class="dim">Нет связи с таблицей. Попробуй позже.</p>'}
  if(modal===mine)show(html)}
-/* статистика заходов в Google Таблицу: пока адрес пустой, ничего не отправляется; в тестовом режиме тоже */
+/* статистика, бригады и кенты живут в Google Таблице; в тестовом режиме ничего не отправляется */
 const TRACK='https://script.google.com/macros/s/AKfycbw5J2We8OPS5r8RdXCvDUaORHuaOSoMBAs0sPo-7zPukEjNI2DMnnUxdYvCcOT_UW1t/exec';
-{let since=Date.now();
- const who=()=>{const u=tgUser();if(u)return{id:String(u.id),name:[u.first_name,u.last_name].filter(Boolean).join(' '),nick:u.username?'@'+u.username:'',from:'Telegram'};
-  let id='';try{id=localStorage.getItem('bratva_uid');if(!id){id='web-'+Math.random().toString(36).slice(2,10);localStorage.setItem('bratva_uid',id)}}catch{id='web-?'}return{id,name:'',nick:'',from:'браузер'}};
- const hit=(ev,min=0)=>{if(!TRACK||TEST)return;try{fetch(TRACK,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...who(),ev,min,level:S.level,money:S.money,best:S.best,rank:RANKS[myRank()][1],cards:S.stars.reduce((a,b)=>a+b,0)})}).catch(()=>{})}catch{}};
- setTimeout(()=>hit('open'),3000);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){const min=Math.round((Date.now()-since)/60000);if(min)hit('leave',min)}since=Date.now()})}
+const who=()=>{const u=tgUser();if(u)return{id:String(u.id),name:[u.first_name,u.last_name].filter(Boolean).join(' '),nick:u.username?'@'+u.username:'',from:'Telegram'};
+ let id='';try{id=localStorage.getItem('bratva_uid');if(!id){id='web-'+Math.random().toString(36).slice(2,10);localStorage.setItem('bratva_uid',id)}}catch{id='web-?'}return{id,name:'',nick:'',from:'браузер'}};
+const startRef=()=>{try{const m=/^ref_(\d+)$/.exec(Telegram.WebApp.initDataUnsafe.start_param||'');return m?m[1]:''}catch{return ''}};
+let since=Date.now();
+const passed=()=>{const min=Math.round((Date.now()-since)/60000);if(min)since=Date.now();return min};
+function hit(ev,min=0){if(!TRACK||TEST)return;const x=S.turfNext;try{fetch(TRACK,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...who(),ev,min,level:S.level,money:S.money,best:S.best,rank:RANKS[myRank()][1],cards:S.stars.reduce((a,b)=>a+b,0),
+ gang:S.gang||'',ref:startRef(),badge:(S.refN||0)>=25?S.badge||'':'',raidAt:x?x.at:0,raidWho:x?x.who:'',raidPoint:x?CARDS[x.i].name:''})}).catch(()=>{})}catch{}}
+/* что насчитала таблица: кто пришёл по ссылке, чьи бригады наезжают, имя бота */
+async function sync(){if(!TRACK||TEST)return;let d;try{d=await(await fetch(TRACK+'?sync='+encodeURIComponent(who().id))).json()}catch{return}
+ if(!d||Array.isArray(d)||!d.pals)return;
+ S.bot=d.bot||'';S.foes=d.foes||[];S.friends=d.pals;S.refN=d.count||0;
+ /* 100 кентов: 1% с того, что они подняли с прошлого раза */
+ if(S.refN>=100){if(S.palsSeen!=null&&d.palsMoney>S.palsSeen){const c=Math.round((d.palsMoney-S.palsSeen)*.01);if(c){S.money+=c;toast(`Доля с кентов: +${n(c)}`)}}S.palsSeen=d.palsMoney}
+ save();if(modal||busy){setTimeout(sync,20000);return}
+ const fresh_=S.refN-(S.refGot||0);
+ if(fresh_>0){S.refGot=S.refN;podgon(fresh_===1?'Кент зашёл по твоей ссылке':`По твоей ссылке зашли ещё ${fresh_}`,fresh_)}
+ else if(d.joined&&!S.joinGift){S.joinGift=1;podgon('Ты пришёл по ссылке кента')}
+ else draw()}
+setTimeout(()=>hit('open'),3000);setTimeout(sync,6000);
+setInterval(()=>{if(!document.hidden){hit('ping',passed());sync()}},300e3);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hit('leave',passed());else{since=Date.now();sync()}});
+/* ---------- имя бригады ---------- */
+const BADWORDS=/ху[йеяю]|пизд|[её]б[аеиоуклтн]|бля|муд[ао]|пид[оаи]р|г[ао]ндон|залуп|fuck|shit|nigg/i;
+function gangSheet(){sheet(`<h2>Как зовут твою бригаду?</h2><p>Это имя увидят в «Лидерах». От него же будут наезжать на чужие точки.</p><input id="gang" class="field" maxlength="20" placeholder="Например, Левобережные" autocomplete="off"><p id="gmsg" class="down" role="status"></p><button class="gold" id="gok">Так и назовём</button>`,{locked:true,tall:1});
+ on('gok',()=>{const v=$('gang').value.replace(/[<>"'&]/g,'').replace(/\s+/g,' ').trim();
+  if(v.length<3||/^[=+\-@]/.test(v))return $('gmsg').textContent='Хотя бы три буквы.';if(BADWORDS.test(v.replace(/[\s._-]/g,'')))return $('gmsg').textContent='Без мата, пацан.';
+  act(()=>{S.gang=v;close()});hit('ping');
+  /* разрешение, чтобы бот мог написать о наезде */
+  try{const w=Telegram.WebApp;if(w.initData&&w.requestWriteAccess)w.requestWriteAccess()}catch{}})}
+/* ---------- кенты: ссылка и лестница ---------- */
+const LADDER=[[10,'Звание «Вербовщик» в «Лидерах»'],[25,'Свой цвет и значок бригады'],[50,'Перстень вербовщика: +10% к доходу'],[100,'«Крёстный отец»: первая строка в «Лидерах» и 1% с кентов']];
+const BADGES=['★','♛','♠','⚔','☠'];
+function palsHead(){const k=S.refN||0;return `<p class="dim">Бригада «${esc(S.gang||'без имени')}». Кент засчитан, когда назовёт бригаду и поиграет 10 минут: вам обоим по чёткам.</p><button class="gold" id="invite">Позвать кента</button><p>Привёл: <b class="y">${k}</b></p>${LADDER.map(([q,t])=>`<div class="row"><b class="${k>=q?'up':''}">${k>=q?'✓':q}</b><small>${t}</small></div>`).join('')}${k>=25?`<p class="dim">Значок у твоей бригады:</p><div class="row2">${BADGES.map(b=>`<button class="${S.badge===b?'gold':'ghost'}" data-badge="${b}">${b}</button>`).join('')}</div>`:''}`}
+function palsBind(){on('invite',palInvite);document.querySelectorAll('[data-badge]').forEach(b=>b.onclick=()=>{act(()=>{S.badge=b.dataset.badge});hit('ping')})}
+function palInvite(){if(!tgUser())return toast('Открой игру в Телеграме, тогда будет своя ссылка');if(!S.bot)return toast('Ссылка заработает, когда подключим бота игры');
+ openUrl('https://t.me/share/url?url='+encodeURIComponent(`https://t.me/${S.bot}?startapp=ref_${who().id}`)+'&text='+encodeURIComponent(`Моя бригада «${S.gang}» держит район. Заходи, назови свою, с меня чётки.`))}
 /** Имя из Telegram, фото: купленное в «Прикиде», потом аватарка Telegram, потом наш пацан. */
 function me(){const u=tgUser();return {id:u?u.id:null,name:(u&&(u.first_name||u.username))||(S.own&&S.own.nick)||'Браток',photo:(S.own&&S.own.photo)||(u&&u.photo_url)||ART.me_face}}
 let meSrc='';
@@ -1928,7 +1972,7 @@ function dailyGift(){const k=dayNo(),list=giftFor(k);
  on('giftGo',()=>{close();forgeSel=k===0&&forged('bat')?1:0;openForge()})}
 /* кто получил первый подарок до кабинета: докладываем по второй штуке на биту */
 if(S.vhod&&!S.vhod.v2){if(S.vhod.n&&!forged('bat')){addCard('nail',0,1);addCard('tape',0,1)}S.vhod.v2=1}
-function dailyCheck(){if(busy||modal)return;const u=tutState();if(!u.off&&u.step<INTRO.length)return;if(!S.obshak&&!obLater)return obshakSheet();if(S.vhod&&S.vhod.last===giftDate())return;dailyGift()}
+function dailyCheck(){if(busy||modal)return;if(!S.gang&&!TEST)return gangSheet();const u=tutState();if(!u.off&&u.step<INTRO.length)return;if(!S.obshak&&!obLater)return obshakSheet();if(S.vhod&&S.vhod.last===giftDate())return;dailyGift()}
 /* старые запчасти превращаются в простые карточки */
 if(S.parts){Object.keys(S.parts).forEach(p=>{if(partsAll().some(x=>x[0]===p))addCard(p,0,1)});delete S.parts}
 /* ---------- нулевой экран ---------- */
