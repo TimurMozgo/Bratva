@@ -750,7 +750,8 @@ const basePower=()=>Math.round(Math.max(1,10+sum('shmot')+sum('gun')+sum('men')+
 /* зарабатывают только точки; все остальные карточки надо содержать */
 const upkeep=(c,k)=>!k||c.cat==='pt'?0:Math.round(c.w*k*Math.pow(1.2,k-1)*(1+caste(c.i))*10)/10;
 const boost=()=>1+(S.moraleT>0?S.morale/100:0);
-const income=()=>(1+rb('inc'))*(1+chB(0))*(1+yardInc()+cityInc()+CARDS.reduce((a,c)=>a+(c.cat==='pt'?val(c,S.stars[c.i])*(S.turf[c.i]?1-CUT:1):0),0))*boost()*(has('role',3)?1.1:1);
+const plGain=pct=>n(Math.round(income()/(1+cityPct())*pct)),plText=pct=>`+${Math.round(pct*100)}% к доходу, сейчас это +${plGain(pct)} в сек`;
+const income=()=>(1+rb('inc'))*(1+chB(0))*(1+cityPct())*(1+yardInc()+CARDS.reduce((a,c)=>a+(c.cat==='pt'?val(c,S.stars[c.i])*(S.turf[c.i]?1-CUT:1):0),0))*boost()*(has('role',3)?1.1:1);
 const crewCost=()=>(cOn()?CIRC.eat:0)+athEat()+LAW[S.lw][5]+CARDS.reduce((a,c)=>a+upkeep(c,S.stars[c.i]),0)+S.y.men*MANKEEP,loanCost=()=>S.loan?Math.min(S.loan.rate,S.loan.left):0;
 /* чем дольше крыса не найдена, тем жирнее: +3% в минуту сложным процентом, потолок ×10 */
 const RATGROW=1.03,RATMAX=10,ratMult=()=>Math.min(RATMAX,Math.pow(RATGROW,((S.traitor&&S.traitor.age)||0)/60));
@@ -1333,7 +1334,7 @@ function card(i,plain){if(S.turf[i]&&!plain)return terki(i);if(caste(i))return f
  const raise=(steps,cost)=>{if(!pay(cost))return;act(()=>S.stars[i]+=steps);const t=tier(k+steps);if(t>tier(k)&&k)toast(`${c.name}: новый этап, ${TIERS[t-1][1].toLowerCase()} карточка!`);if(k<NEED&&k+steps>=NEED&&ready()===CARDS.length&&S.level===1){close();toast('Все карточки 5 уровня. Пора к боссу!')}else card(i)};
  on('up',()=>raise(1,p));on('up5',()=>raise(stepN(c,k),priceN(c,k)))}
 /* ---------- «Центр города»: Цирк и бои без правил ---------- */
-const CIRC={rank:3,red:10,redAt:21,price:8000000,inc:1000,power:1500,resp:100,cd:4*3600e3,fee:200000,win:600000,winResp:25,heat:10,heal:3600e3,eat:150};
+const CIRC={rank:3,red:10,redAt:21,price:8000000,inc:.05,power:1500,resp:100,cd:4*3600e3,fee:200000,win:600000,winResp:25,heat:10,heal:3600e3,eat:150};
 const cOn=()=>!!(S.circ&&S.circ.own),redCards=()=>S.stars.filter(k=>k>=CIRC.redAt).length;
 const healing=id=>(((S.circ||{}).heal||{})[id]||0)>Date.now();
 const myMoves=()=>{const c=champ();if(c===null||!isAth(c))return 3;const l=S.ath[c.slice(2)]||1;return l>=7?3:l>=4?2:1};
@@ -1341,31 +1342,32 @@ const hm=ms=>{const m=Math.ceil(ms/60e3);return m>=60?`${m/60|0} ч ${m%60} ми
 const circusMen=()=>Object.keys(ATH).filter(k=>S.ath[k]&&!S.cell['a_'+k]&&!healing('a_'+k));
 const circusOdds=(s,f)=>Math.min(.9,.4+.05*((S.ath[s]||1)-1)+(BEATS[s]===f?.15:0)+(s==='kick'?.05:0));
 /* цепочка после Цирка: каждое место открывается после предыдущего и своих карточек: фиолетовых (с 14 уровня), для Башен золотых (28) */
-const PLACES=[{id:'tram',name:'Трамвай',lvl:14,need:15,price:12000000,inc:1400,perk:['Стрелки','заряд каждые 30 сек вместо 40']},
- {id:'hotel',name:'Гостиница «Днепропетровск»',lvl:14,need:20,price:20000000,inc:2200,perk:['Респект','на 25% больше за всё']},
- {id:'parus',name:'«Парус»',lvl:14,need:25,price:35000000,inc:3400,perk:['Приставы и Барыга','приходят раз в 15 минут, а не в 10']},
- {id:'towers',name:'Башни',lvl:28,need:13,price:60000000,inc:5500,perk:['Ментовской наезд','растёт на 30% медленнее']}];
+const PLACES=[{id:'tram',name:'Трамвай',lvl:14,need:15,price:12000000,inc:.10,perk:['Стрелки','заряд каждые 30 сек вместо 40']},
+ {id:'hotel',name:'Гостиница «Днепропетровск»',lvl:14,need:20,price:20000000,inc:.15,perk:['Респект','на 25% больше за всё']},
+ {id:'parus',name:'«Парус»',lvl:14,need:25,price:35000000,inc:.25,perk:['Приставы и Барыга','приходят раз в 15 минут, а не в 10']},
+ {id:'towers',name:'Башни',lvl:28,need:13,price:60000000,inc:.40,perk:['Ментовской наезд','растёт на 30% медленнее']}];
 const hasPl=id=>!!(S.circ&&S.circ.has&&S.circ.has[id]);
 const haveLvl=p=>S.stars.filter(k=>k>=p.lvl).length,tierWord=p=>p.lvl>=28?'золотых':'фиолетовых';
 const chargeSecs=()=>hasPl('tram')?30:40,visitGap=()=>hasPl('parus')?900:600;
-const cityInc=()=>(cOn()&&!S.circ.raid?CIRC.inc:0)+PLACES.reduce((a,p)=>a+(hasPl(p.id)?p.inc:0),0);
+/* центр города даёт процент ко всему доходу, чтобы не обесцениваться */
+const cityPct=()=>(cOn()&&!S.circ.raid?CIRC.inc:0)+PLACES.reduce((a,p)=>a+(hasPl(p.id)?p.inc:0),0);
 /** Чего не хватает, чтобы купить место; пусто, если можно. */
 const plLock=i=>{const p=PLACES[i],prev=i?PLACES[i-1]:null;if(!cOn())return 'сначала купи Цирк';if(prev&&!hasPl(prev.id))return 'сначала купи '+(prev.id==='hotel'?'гостиницу':prev.name);if(haveLvl(p)<p.need)return `${tierWord(p)} ${haveLvl(p)} из ${p.need}`;return ''};
 function placeSheet(i){const p=PLACES[i],own=hasPl(p.id),lock=own?'':plLock(i);
- sheet(`<div class="place ${own?'mine':''}"><img src="${ART['lm_'+p.id]}" alt=""><h3>${p.name}</h3>${[['Доход',`+${n(p.inc)} в сек`],p.perk,['Открывается',(i?'после «'+PLACES[i-1].name.replace(/[«»]/g,'')+'»':'после Цирка')+`, ${p.need} ${tierWord(p)}`],['Карточка нужного цвета',`с ${p.lvl}-го уровня`],['Сейчас у тебя',`${haveLvl(p)} из ${p.need}`]].map(([a,b])=>`<div class="prow"><span>${a}</span><b>${b}</b></div>`).join('')}</div>${own?'<p class="up">Это твоё.</p>':lock?`<button class="gold" disabled>${n(p.price)} 🔒 ${lock}</button>`:`<button class="gold" id="plBuy" data-cost="${p.price}">Купить за ${n(p.price)}</button>`}<button class="ghost" data-x>Закрыть</button>`,{tall:1});
+ sheet(`<div class="place ${own?'mine':''}"><img src="${ART['lm_'+p.id]}" alt=""><h3>${p.name}</h3>${[['Доход',plText(p.inc)],p.perk,['Открывается',(i?'после «'+PLACES[i-1].name.replace(/[«»]/g,'')+'»':'после Цирка')+`, ${p.need} ${tierWord(p)}`],['Карточка нужного цвета',`с ${p.lvl}-го уровня`],['Сейчас у тебя',`${haveLvl(p)} из ${p.need}`]].map(([a,b])=>`<div class="prow"><span>${a}</span><b>${b}</b></div>`).join('')}</div>${own?'<p class="up">Это твоё.</p>':lock?`<button class="gold" disabled>${n(p.price)} 🔒 ${lock}</button>`:`<button class="gold" id="plBuy" data-cost="${p.price}">Купить за ${n(p.price)}</button>`}<button class="ghost" data-x>Закрыть</button>`,{tall:1});
  on('plBuy',()=>{if(hasPl(p.id)||plLock(i))return;if(!pay(p.price))return;close();act(()=>{S.circ={...S.circ,has:{...S.circ.has,[p.id]:1}}});toast(`${p.name}: твоё`)})}
 function cityHtml(){const open=myRank()>=CIRC.rank||cOn(),red=redCards(),need=RANKS[CIRC.rank][0];
  const test=TEST?`<div class="ctest">${cOn()?'<button class="ghost" id="tReset">Тест: сбросить таймер и лечение</button><button class="ghost" id="tMore">Тест: карточки для всех мест и баблос</button>':'<button class="ghost" id="tOpen">Тест: выдать ранг, 10 красных и баблос</button>'}</div>`:'';
  if(!open)return `<h2>Центр города</h2><p class="dim">Карточки откроются с ранга «${RANKS[CIRC.rank][1]}»: ${n(S.resp)} из ${need} респекта.</p><div class="soon">${[0,...PLACES].map(()=>'<div class="shut">🔒<small>Закрыто</small></div>').join('')}</div>${test}`;
  const own=cOn(),wait=S.circ.next-Date.now();
- const rows=[['Доход',`+${n(CIRC.inc)} в сек`],['Крутость бригады',`+${n(CIRC.power)}`],['Респект',`+${CIRC.resp} при покупке`],['Бои без правил','раз в 4 часа'],['Взнос за бой',n(CIRC.fee)],['Приз за победу',`${n(CIRC.win)} и +${CIRC.winResp} респекта`],['Проигрыш','взнос сгорает, боец час лечится'],['Ментовской наезд',`+${CIRC.heat}% после боя`],['Содержание',`−${CIRC.eat} в сек`],['Защита','чужие приходят отбивать']];
+ const rows=[['Доход',plText(CIRC.inc)],['Крутость бригады',`+${n(CIRC.power)}`],['Респект',`+${CIRC.resp} при покупке`],['Бои без правил','раз в 4 часа'],['Взнос за бой',n(CIRC.fee)],['Приз за победу',`${n(CIRC.win)} и +${CIRC.winResp} респекта`],['Проигрыш','взнос сгорает, боец час лечится'],['Ментовской наезд',`+${CIRC.heat}% после боя`],['Содержание',`−${CIRC.eat} в сек`],['Защита','чужие приходят отбивать']];
  let btn;
  if(!own)btn=red<CIRC.red?`<div class="cneed"><span>Красных карточек: <b>${red} из ${CIRC.red}</b></span><u><i style="width:${red/CIRC.red*100}%"></i></u><small>Красная это ${CIRC.redAt}-й уровень любой карточки подъезда.</small></div><button class="gold" disabled>${n(CIRC.price)} 🔒</button>`
   :`<button class="gold" id="cBuy" data-cost="${CIRC.price}">Купить за ${n(CIRC.price)}</button>`;
  else if(S.circ.raid)btn=`<p class="down">В Цирк пришли чужие. Пока не отобьёшь, дохода нет.</p><button class="gold" id="cDef">Отбить Цирк</button>`;
  else btn=`<button class="gold" id="cFight" ${wait>0?'disabled':''}>${wait>0?'Следующий бой через '+hm(wait):'Бой без правил: взнос '+n(CIRC.fee)}</button>`;
  return `<h2>Центр города</h2><div class="place ${own?'mine':''}"><img src="${ART.lm_circus}" alt=""><h3>Цирк</h3>${rows.map(([a,b])=>`<div class="prow"><span>${a}</span><b>${b}</b></div>`).join('')}${btn}</div>
- <h3>Дальше по городу</h3><div class="soon">${PLACES.map((p,i)=>{const mine=hasPl(p.id),lock=mine?'':plLock(i);return `<button class="${mine?'mine':''}" data-place="${i}"><img src="${ART['lm_'+p.id]}" alt=""><b>${p.name}</b><small>${mine?`твоё, +${n(p.inc)} в сек`:lock?'🔒 '+lock:n(p.price)}</small></button>`}).join('')}</div>${test}`}
+ <h3>Дальше по городу</h3><div class="soon">${PLACES.map((p,i)=>{const mine=hasPl(p.id),lock=mine?'':plLock(i);return `<button class="${mine?'mine':''}" data-place="${i}"><img src="${ART['lm_'+p.id]}" alt=""><b>${p.name}</b><small>${mine?`твоё, +${Math.round(p.inc*100)}% к доходу`:lock?'🔒 '+lock:n(p.price)}</small></button>`}).join('')}</div>${test}`}
 function bindCity(){if(cat!=='city')return;
  document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>placeSheet(+b.dataset.place));
  const giveLvl=(k,l)=>{const by=[...CARDS].sort((a,b)=>(b.cat==='pt')-(a.cat==='pt'));by.slice(0,k).forEach(c=>S.stars[c.i]=Math.max(S.stars[c.i],l))};
