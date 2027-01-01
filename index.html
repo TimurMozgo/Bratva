@@ -107,6 +107,12 @@ h3{font:700 16px O,sans-serif;margin:10px 0 6px;color:#e0b045}h3 small{font:400 
 #packs.shut [data-pack]{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(var(--dy)) scale(.45);transition:transform .26s ease-in,opacity .2s ease-in,visibility 0s .26s}
 #packs .tg{width:54px;height:54px;padding:0;flex-direction:column;gap:1px;color:#ffd97a}#packs .tg:active{transform:scale(.93)}#packs .tg i{display:flex;height:30px;align-items:center;justify-content:center}#packs .tg small{font:700 8.5px/1.1 O,sans-serif}
 @media (prefers-reduced-motion:reduce){#packs [data-pack]{transition:none!important}}
+#packs.need .tg{position:relative;animation:menya 1.1s ease-in-out infinite}
+#packs.need .tg::after{content:'Нет звёзд? Загляни к Меняле';position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);width:max-content;max-width:170px;padding:7px 10px;border-radius:12px;border:1px solid #e0b045;background:#1d1508;color:#ffd97a;font:700 12px/1.25 O,sans-serif;text-align:right;box-shadow:0 3px 8px #000b}
+.menya{display:flex;align-items:center;justify-content:center;gap:10px;background:none;border:0;color:#ffd97a;font:700 14px O,sans-serif}
+.menya i{display:flex;width:44px;height:44px;flex-shrink:0;align-items:center;justify-content:center;border-radius:50%;border:2px solid #e0b045;background:radial-gradient(circle at 50% 35%,#5a4518,#1d1508 75%);animation:menya 1.1s ease-in-out infinite}
+.menya i svg,.menya i img{width:28px;height:28px}
+@keyframes menya{0%,100%{box-shadow:0 0 0 0 #ffcc4400}50%{box-shadow:0 0 0 7px #ffcc4466,0 0 18px 6px #ffcc44aa}}
 .pack{display:flex;justify-content:center}.pack img{width:170px;height:170px;object-fit:contain}.packsum{text-align:center;font:700 28px O,sans-serif;color:#7ddc6a;margin:4px 0}
 .packad{width:100%;margin:8px 0;padding:10px;border-radius:14px;border:2px solid #7a6030;background:linear-gradient(#4a3814,#261c0a);color:#f4ead5;text-align:center}.packad b{display:block;font:700 16px O,sans-serif;color:#ffd97a}.packad span{font-size:12px}
 #toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:20;background:#2a2016;border:1px solid #e0b045;border-radius:12px;padding:8px 14px;max-width:90%;width:max-content;text-align:center;pointer-events:none}
@@ -991,7 +997,7 @@ function draw(){
  const bare=S.money<1&&owe()>=1;$('m').textContent=bare?'−'+n(owe()):n(S.money);$('ml').textContent=bare?'Долг':'Баблос';$('m').parentNode.classList.toggle('owe',bare);debtStrip();$('ad').hidden=tab==='bank'&&!!S.loan;
  document.body.classList.toggle('indebt',indebtNow());
  for(const i in S.seized)if(S.stars[i]>=S.seized[i])delete S.seized[i];$('rs').textContent=n(S.resp);$('rn').textContent=RANKS[myRank()][1];$('rbox').dataset.r=myRank();$('rbox').onclick=goPath;$('en').textContent=S.energy+' из 5';$('ent').textContent=S.energy<5?`через ${Math.ceil(chargeSecs()-S.eT)} с`:'Стрелки';
- histTick();statTick();naezdDraw();lockDraw();if(!$('packs').firstChild||packTab!==tab)packBar();document.body.classList.toggle('incat',tab==='cards'&&!!cat);document.body.classList.toggle('inrace',tab==='race');VIEW[tab]();document.querySelectorAll('[data-cost]').forEach(b=>b.classList.toggle('can',S.money>=+b.dataset.cost))}
+ histTick();statTick();naezdDraw();lockDraw();if(!$('packs').firstChild||packTab!==tab)packBar();document.body.classList.toggle('incat',tab==='cards'&&!!cat);document.body.classList.toggle('inrace',tab==='race');VIEW[tab]();starHint();document.querySelectorAll('[data-cost]').forEach(b=>b.classList.toggle('can',S.money>=+b.dataset.cost))}
 function paint(html){const v=$('view');if(v.dataset.html===html)return false;const y=v.scrollTop;document.documentElement.style.setProperty('--clock',-(performance.now()/1000%60)+'s');v.innerHTML=html;v.dataset.html=html;v.querySelectorAll('img').forEach(i=>i.decoding='sync');v.scrollTop=y;return true}
 const stars=k=>`<span class="lv"><span>ур. ${k} из ${STARS}</span><u><i style="width:${k/STARS*100}%"></i></u></span>`;
 const gives=(c,k)=>c.cat==='pt'?'':c.cat==='car'?`баблос с гонки +${Math.round(c.v*k*100)}%`:c.cat==='link'?`ментовской наезд −${Math.round(Math.min(.6,c.v*k*.6)*100)}%`:`крутость +${n(val(c,k))}`;
@@ -1764,6 +1770,11 @@ function match(){if(slots.some(x=>!x))return null;
  if(slots.some(x=>x.t!=='p'||x.r))return null;
  const have=slots.map(x=>x.p).sort().join(),r=FORGE.find(q=>!forged(q[0])&&SET[q[0]].slice().sort().join()===have);return r?{kind:'item',r}:null}
 const matchBlock=m=>m&&m.kind==='item'?(m.r[3]>=0&&!S.stars[m.r[3]]?`Нужна карточка «${CARDS[m.r[3]].name}»`:(S.xtr||0)<m.r[2]?'Звёзд не хватает':''):'';
+const NOSTAR='Нет звёзд? Загляни к Меняле';
+const upShort=r=>upLv(r[0])<UPMAX&&forgeReady(r)&&(S.xtr||0)<forgeCost(r);
+const starsShort=()=>tab==='forge'&&(matchBlock(match())==='Звёзд не хватает'||FORGE.some(r=>forged(r[0])&&upShort(r)));
+/* круглая кнопка Менялы мигает и по нажатию ведёт к нему */
+function starHint(){const e=$('packs'),need=starsShort();e.classList.toggle('need',need);const t=e.querySelector('.tg');if(t)t.onclick=()=>{if(e.classList.contains('need'))return openUrl(BOT);if(tab==='cards'){S.packOpen=!S.packOpen;save()}else packTmp=!packTmp;packBar()}}
 const canSet=list=>{const c={};return list.every(s=>{const k=sKey(s);c[k]=(c[k]||0)+1;return owns(s)>=c[k]})};
 const recipeRows=()=>[...FORGE.filter(r=>!forged(r[0])).map(r=>({id:r[0],list:SET[r[0]].map(p=>({t:'p',p,r:0})),out:ART['forge_'+r[0]],name:r[1],note:(r[2]?r[2]+' ⭐':'бесплатно')+(r[3]>=0&&!S.stars[r[3]]?', нужна карточка «'+CARDS[r[3]].name+'»':'')})),
  ...[0,1,2,3].filter(i=>chN(i)&&!chKoz(i)).map(i=>({id:'chet'+i,list:[0,1,2,3].map(()=>({t:'c',i})),out:ART['chet'+i],name:'Козырные '+CHET[i][0],note:`есть ${Math.min(4,chN(i))} из 4`}))];
@@ -1787,7 +1798,7 @@ function forgeView(){if(forging&&forging.isConnected)return;forging=null;
  <p class="finfo">${info}</p>${hint?`<div class="dedsay"><img src="${ART.ded_point}" alt=""><p>${hint}</p></div>`:''}
  ${luck?'':recipeRows().map(q=>`<button class="rec ${canSet(q.list)?'':'no'}" data-r="${q.id}">${q.list.map(s=>`<img src="${sImg(s)}" alt="">`).join('')}<b>=</b><img class="out" src="${q.out}" alt=""><span>${q.name}<small>${q.note}</small></span></button>`).join('')}
  <h3>Твои вещи</h3><div class="needs">${inv.length?inv.map(s=>{const free=freeOf(s),id=sKey(s),cls=s.t==='c'?'r1':'r'+s.r;return `<div class="pcard ${cls} ${free?'':'no'}"><button class="put" data-put="${id}" ${free&&k<4?'':'disabled'}><img src="${sImg(s)}" alt=""><small>${s.t==='c'?CHET[s.i][0]:pname(s.p)}</small><i>${s.t==='c'?'подгон':RANKC[s.r]}</i><em>×${free}</em></button>${s.t==='p'&&s.r<2?`<button data-melt="${s.p}:${s.r}" ${free>=3?'':'disabled'}>3 в 1</button>`:''}</div>`}).join(''):'<p class="dim">Пока пусто.</p>'}</div>
- ${ups.length?'<h3>Прокачка вещей</h3>'+ups.map(r=>{const key=r[0],lv=upLv(key),need=forgeNeed(r),c=forgeCost(r),ok=forgeReady(r)&&(S.xtr||0)>=c;return `<div class="uprow ${LVT[lv]}" data-open="${key}" role="button" tabindex="0"><img src="${ART['forge_'+key]}" alt=""><div><b>${r[1]}${lv?' +'+lv:''}</b><small>${gain(key)}</small><span>${need.map(([p,q])=>`<img class="r${q} ${cardsOf(p)[q]?'':'no'}" src="${ART['part_'+p]}" alt="${pname(p)}, ${RANKC[q]}">`).join('')}</span></div>${lv<UPMAX?`<button class="ghost" data-up="${key}" ${ok?'':'disabled'}>+${lv+1}${c?'<br>'+c+' ⭐':''}</button>`:'<em>до упора</em>'}</div>`}).join(''):''}
+ ${ups.length?'<h3>Прокачка вещей</h3>'+ups.map(r=>{const key=r[0],lv=upLv(key),need=forgeNeed(r),c=forgeCost(r),ok=forgeReady(r);return `<div class="uprow ${LVT[lv]}" data-open="${key}" role="button" tabindex="0"><img src="${ART['forge_'+key]}" alt=""><div><b>${r[1]}${lv?' +'+lv:''}</b><small>${gain(key)}</small><span>${need.map(([p,q])=>`<img class="r${q} ${cardsOf(p)[q]?'':'no'}" src="${ART['part_'+p]}" alt="${pname(p)}, ${RANKC[q]}">`).join('')}</span></div>${lv<UPMAX?`<button class="ghost" data-up="${key}" ${ok?'':'disabled'}>+${lv+1}${c?'<br>'+c+' ⭐':''}</button>`:'<em>до упора</em>'}</div>`}).join(''):''}
  <p class="dim">Карточки падают за вход каждый день, за заезд от 150 м, за каждую вторую победу на стрелке и с точек раз в 20 минут. Чётки приходят за корешей.</p>
  <button class="ringcard" id="ringBtn"><img src="${ART.gr3}" alt=""><span><small>Перстни</small><b>Золотой Сад</b></span></button>`))return;
  const q=s=>document.querySelectorAll(s),again=()=>draw();
@@ -1806,14 +1817,14 @@ function itemSheet(key){const r=FORGE.find(x=>x[0]===key),lv=upLv(key),need=forg
  sheet(`<div class="show mine ${LVT[lv]}"><img class="obj" src="${ART['forge_'+key]}" alt=""></div><h2>${r[1]}${lv?' +'+lv:''}</h2>
  <div class="lvls">${[0,1,2,3].map(k=>`<div class="${LVT[k]} ${k===lv?'now':k<lv?'done':''}"><b>${k?'+'+k:'база'}</b><span>${gain(key,k)}</span></div>`).join('')}</div>
  ${max?'<p>Прокачано до упора.</p>':`<p class="dim">Для +${lv+1} нужно:</p><div class="needrow">${rows}</div>`}
- <button class="gold" id="itemUp" ${max||!forgeReady(r)||(S.xtr||0)<cost?'disabled':''}>${max?'Максимум':!forgeReady(r)?'Не хватает вещей':'Прокачать до +'+(lv+1)+(cost?' за '+cost+' ⭐':'')}</button><button class="ghost" data-x>Закрыть</button>`,{tall:1});
- on('itemUp',()=>upgrade(r))}
-function upgrade(r){const key=r[0],cost=forgeCost(r);if(!forged(key)||upLv(key)>=UPMAX||!forgeReady(r)||(S.xtr||0)<cost)return;const need=forgeNeed(r);
+ ${upShort(r)?`<button class="menya" id="toMen"><i>${MONEY_ICO}</i><span>${NOSTAR}</span></button>`:''}<button class="gold" id="itemUp" ${max||!forgeReady(r)?'disabled':''}>${max?'Максимум':!forgeReady(r)?'Не хватает вещей':'Прокачать до +'+(lv+1)+(cost?' за '+cost+' ⭐':'')}</button><button class="ghost" data-x>Закрыть</button>`,{tall:1});
+ on('itemUp',()=>upgrade(r));on('toMen',()=>openUrl(BOT))}
+function upgrade(r){const key=r[0],cost=forgeCost(r);if(!forged(key)||upLv(key)>=UPMAX||!forgeReady(r))return;if((S.xtr||0)<cost)return toast(NOSTAR);const need=forgeNeed(r);
  hold(`[data-open="${key}"]`,'.needs',()=>act(()=>{S.xtr=(S.xtr||0)-cost;need.forEach(([p,k])=>addCard(p,k,-1));S.up={...S.up,[key]:upLv(key)+1};if(key==='jak')addResp(50)}));
  itemSheet(key);toast(`${r[1]} +${upLv(key)}: ${gain(key)}`)}
 function sparks(room,count){if(!room.isConnected)return;for(let i=0;i<count;i++){const s=document.createElement('u');s.className='spark';const a=Math.random()*6.28,d=60+Math.random()*120;s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');room.append(s);setTimeout(()=>s.remove(),850)}}
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
-async function forgeGo(){const m=match();if(forging||!m||matchBlock(m))return;
+async function forgeGo(){const m=match();if(!forging&&matchBlock(m)==='Звёзд не хватает')return toast(NOSTAR);if(forging||!m||matchBlock(m))return;
  const room=$('view').querySelector('.room'),core=$('core');forging=room;busy=true;
  const won=m.kind!=='luck'||Math.random()<.5;let title,pic;
  core.classList.add('count');for(const t of [3,2,1]){core.textContent=t;sparks(room,6);await nap(600)}
