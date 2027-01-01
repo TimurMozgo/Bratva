@@ -580,7 +580,7 @@ function scene({bg,title,win,boss,ww='fist',fw='fist',wk,fk,done,mv=3,circus,win
   at(5150,()=>bubble(we,oneOf(LOSESAY),'sad',1200,75,-105));at(6550,()=>{thud(60,.6);word(loseWord||'Отжали','stampw bad',0);shake()})}
  at(7700,finish)}
 
-const KEY='bratva3';
+const KEY='bratva4';
 /* картинка превращается в короткую ссылку при первом показе: список не таскает мегабайты текста каждые полсекунды */
 const blobUrl=d=>{const k=d.indexOf(','),bin=atob(d.slice(k+1)),b=new Uint8Array(bin.length);for(let i=0;i<b.length;i++)b[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([b],{type:d.slice(5,d.indexOf(';'))}))};
 const lazy=(o,k)=>{const v=o[k];if(typeof v!=='string'||!/^data:image\/[a-z]+;base64,/.test(v))return;
