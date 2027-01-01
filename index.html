@@ -168,9 +168,11 @@ h3{font:700 16px O,sans-serif;margin:10px 0 6px;color:#e0b045}h3 small{font:400 
 .show.tf{box-shadow:0 0 18px #ff5a1f,inset 0 -30px 40px -10px #ff3b00aa}
 .donno{filter:grayscale(1) brightness(.4)}
 .dons{display:flex;flex-direction:column;gap:5px;margin:8px 0}
-.dons div{display:flex;justify-content:space-between;padding:7px 10px;border-radius:10px;border:1px solid var(--a);background:var(--b);opacity:.55}
-.dons div.done{opacity:.85}
-.dons div.now{opacity:1;box-shadow:0 0 8px var(--a)}
+.dons button{display:flex;justify-content:space-between;width:100%;text-align:left;color:#f3e7cc;font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--a);background:var(--b);opacity:.55}
+.dons button.done{opacity:.85}
+.dons button.now{opacity:1;box-shadow:0 0 8px var(--a)}
+.donstat{display:flex;flex-direction:column;gap:3px;margin:6px 0}
+.donstat div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #3a3026;padding:3px 2px}
 .card.mine[class*=" t"]{border:2px solid var(--a);background:radial-gradient(90% 60% at 50% 28%,var(--a),var(--b) 70%,#17120e)}
 .card.mine b{text-shadow:0 1px 3px #000}.card .lv{color:#fff;text-shadow:0 1px 3px #000}
 .card.t4,.card.t5{box-shadow:0 0 14px var(--a),0 4px 0 #070605}
@@ -685,7 +687,15 @@ const /* точки вдвое дороже и дорожают круче: на
 const RSTAT=[['inc','доход','+'],['pow','крутость','+'],['hit','сила удара','+'],['resp','респект','+'],['heat','наезд ментов','−'],['cops','доля ментам','−'],['race','баблос с гонки','+'],['law','адвокат и залог','−']];
 /* все свойства в процентах, чтобы перстень рос вместе с игроком */
 const RINGS=[['Бригадирский',500e6,'БРИГАДИРСКИЙ',[15,10,8,8,10,8,15,10]],['Смотрящего',1.5e9,'СМОТРЯЩИЙ',[30,20,15,15,18,15,30,18]],['Авторитетный',4e9,'АВТОРИТЕТ',[50,32,25,25,27,22,50,27]],['Законника',10e9,'ЗАКОННИК',[80,50,35,35,40,30,80,40]]];
-const rb=k=>{if(S.worn==null)return 0;const j=RSTAT.findIndex(x=>x[0]===k);return j<0?0:RINGS[S.worn][3][j]/100};
+/* перстень донатера «Кормилец»: [сколько звёзд заплачено всего, фон, бонусы в процентах]. Работает всегда, вместе с надетым */
+const DKEY=[['inc','Доход','+'],['pow','Крутость','+'],['hit','Сила удара','+'],['resp','Респект','+'],['race','Баблос с гонки','+'],['heat','Наезд ментов','−'],['disc','Скидка на фиолетовые карточки','−']];
+const DON=[[3,'t1',[.3,.3,.3,.5,.5,.3,1]],[50,'t2',[1.5,1.5,1,2,2,1,3]],[200,'t3',[4,3,3,5,5,3,5]],[1000,'t5',[10,8,6,10,10,6,10]],[4000,'tf',[20,15,12,20,20,10,15]]];
+const donated=()=>Math.max(0,(S.paidSeen||0)-(S.donBack||0)),donLv=()=>DON.filter(d=>donated()>=d[0]).length-1;
+const donB=k=>{const l=donLv(),j=DKEY.findIndex(x=>x[0]===k);return l<0||j<0?0:DON[l][2][j]/100};
+const dpc=v=>v.toLocaleString("ru-RU");
+const rb=k=>{const j=RSTAT.findIndex(x=>x[0]===k);return (S.worn==null||j<0?0:RINGS[S.worn][3][j]/100)+donB(k)};
+/* цена прокачки карточки для покупателя: на фиолетовой ступени (14-20) действует скидка перстня. Ценность карточки не меняется */
+const buyPrice=(c,k)=>Math.round(price(c,k)*(k>=14&&k<21?1-donB('disc'):1));
 const PAHAN={name:'Пахана',rank:'ПАХАН',total:13,steps:[[5,10],[15,15],[30,20]]};
 const mineOn=()=>!!(S.mine&&S.mine.on&&!S.mine.lost),ringPrice=i=>Math.round(RINGS[i][1]*(mineOn()?.1:1));
 const PARTY=[['Кабак',150,20,60,2,40,'Музыка, шашлык, все свои.'],['Сауна с девочками',600,35,90,6,90,'Пар, веники и весёлая компания.'],['Гулянка на всю ночь',2000,50,150,20,200,'Шампанское рекой, пачки летят.']];
@@ -766,7 +776,7 @@ const basePower=()=>Math.round(Math.max(1,10+sum('shmot')+sum('gun')+sum('men')+
 const upkeep=(c,k)=>!k||c.cat==='pt'?0:Math.round(c.w*k*Math.pow(1.2,k-1)*(1+caste(c.i))*10)/10;
 const boost=()=>1+(S.moraleT>0?S.morale/100:0);
 const plGain=pct=>n(Math.round(income()/(1+cityPct()+gzPct())*pct)),plText=pct=>`+${Math.round(pct*100)}% к доходу, сейчас это +${plGain(pct)} в сек`;
-const income=()=>(1+rb('inc'))*(1+chB(0))*(1+cityPct()+gzPct())*(1+yardInc()+CARDS.reduce((a,c)=>a+(c.cat==='pt'?val(c,S.stars[c.i])*(S.turf[c.i]?1-CUT:1):0),0))*boost()*donMul()*(forged('chain')?1.05+.02*upLv('chain'):1)*(has('role',3)?1.1:1)*((S.refN||0)>=50?1.1:1);
+const income=()=>(1+rb('inc'))*(1+chB(0))*(1+cityPct()+gzPct())*(1+yardInc()+CARDS.reduce((a,c)=>a+(c.cat==='pt'?val(c,S.stars[c.i])*(S.turf[c.i]?1-CUT:1):0),0))*boost()*(forged('chain')?1.05+.02*upLv('chain'):1)*(has('role',3)?1.1:1)*((S.refN||0)>=50?1.1:1);
 const crewCost=()=>(cOn()?CIRC.eat:0)+athEat()+LAW[S.lw][5]+CARDS.reduce((a,c)=>a+upkeep(c,S.stars[c.i]),0)+S.y.men*MANKEEP,loanCost=()=>S.loan?Math.min(S.loan.rate,S.loan.left):0;
 /* чем дольше крыса не найдена, тем жирнее: +3% в минуту сложным процентом, потолок ×10 */
 const RATGROW=1.03,RATMAX=10,ratMult=()=>Math.min(RATMAX,Math.pow(RATGROW,((S.traitor&&S.traitor.age)||0)/60));
@@ -1260,7 +1270,7 @@ const VIEW={
  forge(){forgeView()},
  path(){const bar=(t,v,m,note)=>`<span class="pr"><span>${t}<b>${note||n(v)+' из '+n(m)}</b></span><u><i style="width:${Math.min(100,v/m*100)}%"></i></u></span>`;
   /* сколько прокачек и баблоса осталось до цели */
-  const rest=top=>CARDS.reduce((a,c)=>{for(let k=S.stars[c.i];k<top;k++){a.n++;if(k||!(c.i in GUARD))a.sum+=price(c,k)}return a},{n:0,sum:0});
+  const rest=top=>CARDS.reduce((a,c)=>{for(let k=S.stars[c.i];k<top;k++){a.n++;if(k||!(c.i in GUARD))a.sum+=buyPrice(c,k)}return a},{n:0,sum:0});
   const done=top=>S.stars.reduce((a,k)=>a+Math.min(k,top),0),need=rest(NEED),all=rest(STARS),first=S.level>1;
   const part=first?1:(done(NEED)/(CARDS.length*NEED))*.9+Math.min(S.resp,BOSSRESP)/BOSSRESP*.1,whole=(S.level-1+(first?0:part*.99))/LEVELS.length;
   paint(`<h2>Путь братка</h2><button class="ghost" id="ranksBtn">Все звания</button>${bar('Весь путь',whole,1,'уровень '+S.level+' из '+LEVELS.length)}${LEVELS.map((l,i)=>`<div class="row ${i<S.level?'':'locked'}"><div class="num">${i+1}</div><div style="flex:1;min-width:0"><b>${l}</b>${i===0?(first?bar('Пройден',1,1,'100%'):
@@ -1316,7 +1326,7 @@ function itemCard(c,k){const more=k<STARS,pt=c.cat==='pt',gear=c.cat==='shmot'||
  <div class="gc-art">${stamp(c.i)}<img class="obj" src="${pic(c.i,k)}" alt=""><div class="gc-rate"><b>${k?short(k):'0'}</b><small>${unit}</small>${more?`<i>→ ${short(k+1)}</i>`:''}</div><div class="gc-group">${KIND[c.cat]}</div><div class="gc-name"><h2>${c.name}</h2></div></div>
  <p class="gc-tag">${FLAVOR[c.name]||''}</p>${rows}<div class="gc-foot">${stars(k)}${ladder(k)}</div></div>`}
 /* сразу пять уровней: цена суммой */
-const stepN=(c,k)=>Math.min(5,STARS-k),priceN=(c,k)=>Array.from({length:stepN(c,k)},(_,j)=>price(c,k+j)).reduce((a,x)=>a+x,0);
+const stepN=(c,k)=>Math.min(5,STARS-k),priceN=(c,k)=>Array.from({length:stepN(c,k)},(_,j)=>buyPrice(c,k+j)).reduce((a,x)=>a+x,0);
 /* ---------- чужие наезжают на точки в любое время, даже пока игрока нет ---------- */
 const CUT=.3,TURFMAX=3,TURFMIN=3,CREWS=['Амурские волки','Парусная братва','Левобережные','Беспощадная Диевка','Чечеловские бойцы','Красный Камень','Тополиные короли','Победовская стая','Самарские хозяева','Игреньские медведи','Кайдакская бригада','Мандрыковские','Таромская братва','Новокодацкие','Нагорные','Гроза Подстанции'];
 const turfGap=()=>(4+2*Math.random())*3600e3,myPoints=()=>CARDS.filter(c=>c.cat==='pt'&&S.stars[c.i]);
@@ -1356,9 +1366,9 @@ function terki(i){const t=S.turf[i],c=CARDS[i];if(!t)return card(i);const fst=FO
  on('buyout',()=>{if(!pay(price_))return;act(()=>{done();close()});toast(`${t.who} ушли. «${c.name}» снова твоя целиком`)});
  on('open',()=>card(i,true));
  on('go',()=>pay(strelkaCost())&&fight(`Тёрки за «${c.name}»`,d,'pipe',false,()=>{done();addResp(8);const cash=winCash(c);S.money+=cash;return `${t.who} свалили: +8 респекта и ${n(cash)} баблоса.`},ART.spot1,fst))}
-function card(i,plain){if(S.turf[i]&&!plain)return terki(i);if(caste(i))return fallSheet(i);if(jailed(i))return cellSheet(i);const c=CARDS[i],k=S.stars[i],p=price(c,k);if(!k&&i in GUARD)return take(i);
+function card(i,plain){if(S.turf[i]&&!plain)return terki(i);if(caste(i))return fallSheet(i);if(jailed(i))return cellSheet(i);const c=CARDS[i],k=S.stars[i],p=buyPrice(c,k);if(!k&&i in GUARD)return take(i);
  const no=blocked(c),many=k>0&&!no&&stepN(c,k)>1;
- sheet((c.cat==='men'?gameCard(c,k):itemCard(c,k))+`<button class="gold" id="up" ${k>=STARS||no?'disabled':''}>${no?no:k>=STARS?'Прокачано до упора':(k?'Прокачать за ':'Купить за ')+n(p)}</button>${many?`<button class="ghost" id="up5">+${stepN(c,k)} ${stepN(c,k)<5?'уровня':'уровней'}: ${n(priceN(c,k))}</button>`:''}<button class="ghost" data-x>Закрыть</button>`,{tall:1});
+ sheet((c.cat==='men'?gameCard(c,k):itemCard(c,k))+`<button class="gold" id="up" ${k>=STARS||no?'disabled':''}>${no?no:k>=STARS?'Прокачано до упора':(k?'Прокачать за ':'Купить за ')+n(p)+(p<price(c,k)?` (скидка ${dpc(donB("disc")*100)}%)`:'')}</button>${many?`<button class="ghost" id="up5">+${stepN(c,k)} ${stepN(c,k)<5?'уровня':'уровней'}: ${n(priceN(c,k))}</button>`:''}<button class="ghost" data-x>Закрыть</button>`,{tall:1});
  const raise=(steps,cost)=>{if(!pay(cost))return;act(()=>S.stars[i]+=steps);const t=tier(k+steps);if(t>tier(k)&&k)toast(`${c.name}: новый этап, ${TIERS[t-1][1].toLowerCase()} карточка!`);if(k<NEED&&k+steps>=NEED&&ready()===CARDS.length&&S.level===1){close();toast('Все карточки 5 уровня. Пора к боссу!')}else card(i)};
  on('up',()=>raise(1,p));on('up5',()=>raise(stepN(c,k),priceN(c,k)))}
 /* ---------- «Центр города»: Цирк и бои без правил ---------- */
@@ -1736,9 +1746,6 @@ const FORGE=[
  ['tint','Тонированная копейка',300,32,[['film','Плёнка'],['disks','Диски'],['radio','Магнитола']]]];
 const RANKC=['простая','редкая','золотая'],UPMAX=3;
 const forged=k=>!!(S.forged||{})[k],upLv=k=>(S.up||{})[k]||0;
-/* [сколько звёзд заплачено всего, прибавка к доходу %, фон] */
-const DON=[[3,3,'t1'],[50,7,'t2'],[200,12,'t3'],[1000,20,'t5'],[4000,30,'tf']];
-const donated=()=>Math.max(0,(S.paidSeen||0)-(S.donBack||0)),donLv=()=>DON.filter(d=>donated()>=d[0]).length-1,donMul=()=>donLv()<0?1:1+DON[donLv()][1]/100;
 const forgeHit=()=>(forged('bat')?1.15+.05*upLv('bat'):1)*(forged('knk')?1.1+.03*upLv('knk'):1)*(forged('fist')?1.02+.01*upLv('fist'):1);
 const tintMul=()=>(forged('tint')?1.25+.08*upLv('tint'):1)*(forged('mag')?1.05+.02*upLv('mag'):1);
 const gain=(k,lv=upLv(k))=>({bat:`крутость на стрелке +${15+5*lv}%`,knk:`сила удара +${10+3*lv}%`,jak:`+${100+50*lv} респекта получено`,tint:`баблос с гонки +${25+8*lv}%`,fist:`сила удара +${2+lv}%`,cap:`респекта получаешь на ${10+3*lv}% больше`,mag:`баблос с гонки +${5+2*lv}%`,chain:`доход +${5+2*lv}%`})[k];
@@ -1784,14 +1791,16 @@ function match(){if(slots.some(x=>!x))return null;
  if(slots.every(x=>x.t==='c'&&x.i===slots[0].i))return chKoz(slots[0].i)?null:{kind:'koz',i:slots[0].i};
  if(slots.some(x=>x.t!=='p'||x.r))return null;
  const have=slots.map(x=>x.p).sort().join(),r=FORGE.find(q=>!forged(q[0])&&SET[q[0]].slice().sort().join()===have);return r?{kind:'item',r}:null}
-const matchBlock=m=>m&&m.kind==='item'?(m.r[3]>=0&&!S.stars[m.r[3]]?`Нужна карточка «${CARDS[m.r[3]].name}»`:(S.xtr||0)<m.r[2]?'Звёзд не хватает':''):'';
+/* рецепты идут по очереди: 3, 5, 15, 50 и дальше; следующий открыт только после предыдущего */
+const nextItem=()=>FORGE.find(q=>!forged(q[0]));
+const matchBlock=m=>m&&m.kind==='item'?(m.r!==nextItem()?`Сначала скуй «${nextItem()[1]}»`:m.r[3]>=0&&!S.stars[m.r[3]]?`Нужна карточка «${CARDS[m.r[3]].name}»`:(S.xtr||0)<m.r[2]?'Звёзд не хватает':''):'';
 const NOSTAR='Нет звёзд? Загляни к Меняле';
 const upShort=r=>upLv(r[0])<UPMAX&&forgeReady(r)&&(S.xtr||0)<forgeCost(r);
 const starsShort=()=>tab==='forge'&&(matchBlock(match())==='Звёзд не хватает'||FORGE.some(r=>forged(r[0])&&upShort(r)));
 /* мигает левый кружок: это Меняла. «Баблос» справа всегда открывает паки */
 function starHint(){needStars=starsShort();ad()}
 const canSet=list=>{const c={};return list.every(s=>{const k=sKey(s);c[k]=(c[k]||0)+1;return owns(s)>=c[k]})};
-const recipeRows=()=>[...FORGE.filter(r=>!forged(r[0])).map(r=>({id:r[0],list:SET[r[0]].map(p=>({t:'p',p,r:0})),out:ART['forge_'+r[0]],name:r[1],note:(r[2]?r[2]+' ⭐':'бесплатно')+(r[3]>=0&&!S.stars[r[3]]?', нужна карточка «'+CARDS[r[3]].name+'»':'')})),
+const recipeRows=()=>[...FORGE.filter(r=>!forged(r[0])).map(r=>({id:r[0],list:SET[r[0]].map(p=>({t:'p',p,r:0})),out:ART['forge_'+r[0]],name:r[1],lock:r!==nextItem(),note:(r[2]?r[2]+' ⭐':'бесплатно')+(r!==nextItem()?', после «'+FORGE[FORGE.indexOf(r)-1][1]+'»':'')+(r[3]>=0&&!S.stars[r[3]]?', нужна карточка «'+CARDS[r[3]].name+'»':'')})),
  ...[0,1,2,3].filter(i=>chN(i)&&!chKoz(i)).map(i=>({id:'chet'+i,list:[0,1,2,3].map(()=>({t:'c',i})),out:ART['chet'+i],name:'Козырные '+CHET[i][0],note:`есть ${Math.min(4,chN(i))} из 4`}))];
 function openForge(){tab='forge';$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
 function forgeHint(){
@@ -1811,7 +1820,7 @@ function forgeView(){if(forging&&forging.isConnected)return;forging=null;
  ${slots.map((s,i)=>`<button class="fslot s${i} ${s?'full r'+(s.t==='c'?1:s.r):''}" data-slot="${i}" aria-label="Окно ${i+1}">${s?`<img src="${sImg(s)}" alt="">`:'+'}</button>`).join('')}
  <button class="core ${ready?'ready':''}" id="core" style="background-image:url(${ART.forge_core})">${ready?(buyable?m.r[2]+' ⭐':'КОВАТЬ'):k+' из 4'}</button></div>
  <p class="finfo">${info}</p>${hint?`<div class="dedsay"><img src="${ART.ded_point}" alt=""><p>${hint}</p></div>`:''}
- ${luck?'':recipeRows().map(q=>`<button class="rec ${canSet(q.list)?'':'no'}" data-r="${q.id}">${q.list.map(s=>`<img src="${sImg(s)}" alt="">`).join('')}<b>=</b><img class="out" src="${q.out}" alt=""><span>${q.name}<small>${q.note}</small></span></button>`).join('')}
+ ${luck?'':recipeRows().map(q=>`<button class="rec ${canSet(q.list)&&!q.lock?'':'no'}" data-r="${q.id}">${q.list.map(s=>`<img src="${sImg(s)}" alt="">`).join('')}<b>=</b><img class="out" src="${q.out}" alt=""><span>${q.name}<small>${q.note}</small></span></button>`).join('')}
  <h3>Твои вещи</h3><div class="needs">${inv.length?inv.map(s=>{const free=freeOf(s),id=sKey(s),cls=s.t==='c'?'r1':'r'+s.r;return `<div class="pcard ${cls} ${free?'':'no'}"><button class="put" data-put="${id}" ${free&&k<4?'':'disabled'}><img src="${sImg(s)}" alt=""><small>${s.t==='c'?CHET[s.i][0]:pname(s.p)}</small><i>${s.t==='c'?'подгон':RANKC[s.r]}</i><em>×${free}</em></button>${s.t==='p'&&s.r<2?`<button data-melt="${s.p}:${s.r}" ${free>=3?'':'disabled'}>3 в 1</button>`:''}</div>`}).join(''):'<p class="dim">Пока пусто.</p>'}</div>
  ${ups.length?'<h3>Прокачка вещей</h3>'+ups.map(r=>{const key=r[0],lv=upLv(key),need=forgeNeed(r),c=forgeCost(r),ok=forgeReady(r);return `<div class="uprow ${LVT[lv]}" data-open="${key}" role="button" tabindex="0"><img src="${ART['forge_'+key]}" alt=""><div><b>${r[1]}${lv?' +'+lv:''}</b><small>${gain(key)}</small><span>${need.map(([p,q])=>`<img class="r${q} ${cardsOf(p)[q]?'':'no'}" src="${ART['part_'+p]}" alt="${pname(p)}, ${RANKC[q]}">`).join('')}</span></div>${lv<UPMAX?`<button class="ghost" data-up="${key}" ${ok?'':'disabled'}>+${lv+1}${c?'<br>'+c+' ⭐':''}</button>`:'<em>до упора</em>'}</div>`}).join(''):''}
  <p class="dim">Карточки падают за вход каждый день, за заезд от 150 м, за каждую вторую победу на стрелке и с точек раз в 20 минут. Чётки приходят за корешей.</p>
@@ -1820,7 +1829,7 @@ function forgeView(){if(forging&&forging.isConnected)return;forging=null;
  q('[data-fm]').forEach(b=>b.onclick=()=>{fMode=b.dataset.fm;slots=[null,null,null,null];again()});
  q('[data-slot]').forEach(b=>b.onclick=()=>{slots[+b.dataset.slot]=null;again()});
  q('[data-put]').forEach(b=>b.onclick=()=>{const s=inv.find(x=>sKey(x)===b.dataset.put),i=slots.indexOf(null);if(i<0||!s||freeOf(s)<1)return;slots[i]=s;again()});
- q('[data-r]').forEach(b=>b.onclick=()=>{const r=recipeRows().find(x=>x.id===b.dataset.r);if(!canSet(r.list))return toast('Пока не хватает вещей');slots=r.list.slice();$('view').scrollTop=0;again()});
+ q('[data-r]').forEach(b=>b.onclick=()=>{const r=recipeRows().find(x=>x.id===b.dataset.r);if(r.lock)return toast(`Сначала скуй «${nextItem()[1]}»`);if(!canSet(r.list))return toast('Пока не хватает вещей');slots=r.list.slice();$('view').scrollTop=0;again()});
  q('[data-melt]').forEach(b=>b.onclick=()=>{const [p,r]=b.dataset.melt.split(':');if(freeOf({t:'p',p,r:+r})<3)return;hold(`[data-melt="${p}:${r}"]`,'.needs',()=>act(()=>{addCard(p,+r,-3);addCard(p,+r+1,1)}));toast(`Переплавлено: ${RANKC[+r+1]} «${pname(p)}»`)});
  q('[data-up]').forEach(b=>b.onclick=e=>{e.stopPropagation();upgrade(FORGE.find(r=>r[0]===b.dataset.up))});
  q('[data-open]').forEach(b=>b.onclick=()=>itemSheet(b.dataset.open));
@@ -1861,7 +1870,7 @@ function liveItem(k){const ring=k==='ring',pts=ring?[[47,6,0],[14,23,.7],[37,61,
 const statText=(j,v)=>RSTAT[j][2]+v+'%';
 function ringSheet(){const off=mineOn();
  sheet(`<h2 class="y">Золотой Сад</h2><p class="dim">${off?'Прииск твой: <b class="up">скидка 90%</b> на все перстни.':'Свой золотой прииск даёт скидку 90%.'} Работает только надетый перстень.</p>
- <button class="ringrow donrow" id="don"><img class="${donLv()<0?'donno':''}" src="${ART['don'+Math.max(0,donLv())]}" alt=""><span><b>Перстень «Кормилец»</b><small>${donLv()<0?'за поддержку от 3 ⭐':'доход +'+DON[donLv()][1]+'%, уже работает'}</small></span><em>${donLv()<0?'закрыт':'твой'}</em></button>
+ <button class="ringrow donrow" id="don"><img class="${donLv()<0?'donno':''}" src="${ART['don'+Math.max(0,donLv())]}" alt=""><span><b>Перстень «Кормилец»</b><small>${donLv()<0?'за поддержку от 3 ⭐':'все бонусы уже работают'}</small></span><em>${donLv()<0?'закрыт':'твой'}</em></button>
  <div class="rings">${RINGS.map(([name,full],i)=>`<button class="ringrow ${S.worn===i?'on':''}" data-ring="${i}"><img src="${ART['gr'+i]}" alt=""><span><b>Перстень ${name}</b><small>доход +${RINGS[i][3][0]}%, крутость +${RINGS[i][3][1]}%</small></span><em>${S.worn===i?'надет':S.rings[i]?'куплен':(off?`<s>${n(full)}</s> `:'')+n(ringPrice(i))}</em></button>`).join('')}</div>
  <button class="ringrow pahan" id="pahan"><img src="${ART.gr3}" alt=""><span><b>Перстень Пахана</b><small>доля с приглашённых, всего 13</small></span><em>скоро</em></button>
  <button class="ghost" id="toMine">${off?'Мой прииск':'Как получить прииск'}</button><button class="ghost" data-x>Закрыть</button>`,{tall:1});
@@ -1879,12 +1888,13 @@ function ringCard(i,all){const [name,,rank,v]=RINGS[i],have=S.rings[i],p=ringPri
  on('rall',()=>ringCard(i,1));on('rback',ringSheet);
  on('rbuy',()=>{if(S.worn===i)S.worn=null;else{if(!have){if(!pay(p))return;S.rings[i]=1;logEv('good',`Перстень ${name}`)}S.worn=i}save();draw();ringCard(i,all)})}
 /* ---------- перстень донатера: растёт от суммы настоящих платежей ---------- */
-function donSheet(back){const lv=donLv(),sum=donated(),next=DON[lv+1];
- sheet(`<div class="show mine ${lv<0?'t1':DON[lv][2]}"><img class="obj ${lv<0?'donno':''}" src="${ART['don'+Math.max(0,lv)]}" alt=""></div><h2>Перстень «Кормилец»</h2>
+function donSheet(back,pick){const lv=donLv(),sum=donated(),next=DON[lv+1],v=pick??Math.max(0,lv),mine=v<=lv;
+ sheet(`<div class="show mine ${DON[v][1]}"><img class="obj ${mine?'':'donno'}" src="${ART['don'+v]}" alt=""></div><h2>Перстень «Кормилец»</h2>
  <p class="dim">Только для тех, кто поддержал игру звёздами. Работает вместе с перстнем Золотого Сада.</p>
- <div class="dons">${DON.map(([need,pct,cls],i)=>`<div class="${cls} ${i===lv?'now':i<lv?'done':''}"><b>${n(need)} ⭐</b><span>доход +${pct}%</span></div>`).join('')}</div>
+ <div class="dons">${DON.map(([need,cls],i)=>`<button class="${cls} ${i===v?'now':i<=lv?'done':''}" data-don="${i}"><b>${n(need)} ⭐</b><span>${i===lv?'твой':i<lv?'пройден':'смотреть'}</span></button>`).join('')}</div>
+ <div class="donstat">${DKEY.map(([,name,sg],j)=>`<div><span>${name}</span><b class="up">${sg}${dpc(DON[v][2][j])}%</b></div>`).join('')}</div>
  <p>${sum?`Твой вклад: <b class="y">${n(sum)} ⭐</b>. `:''}${next?`${lv<0?'Чтобы получить, нужно':'До следующего вида ещё'} <b class="y">${n(next[0]-sum)} ⭐</b>.`:'Перстень на максимуме.'}</p>
- <button class="ghost" id="donBack">Назад</button>`,{tall:1});on('donBack',back)}
+ <button class="ghost" id="donBack">Назад</button>`,{tall:1});on('donBack',back);document.querySelectorAll('[data-don]').forEach(b=>b.onclick=()=>donSheet(back,+b.dataset.don))}
 /* ---------- карта жилы и золотой прииск ---------- */
 const MINED=6000,PIECES=[['Победить старшего двора',()=>S.level>2],['Сковать что-нибудь в кузне',()=>S.forges>0||Object.keys(S.forged||{}).length>0],['Зайти за подгоном 7 дней',()=>dayNo()>=7,()=>`${Math.min(7,dayNo())} из 7`],['10 гонок дальше 150 метров',()=>S.races>=10,()=>`${Math.min(10,S.races)} из 10`]];
 const pieces=()=>PIECES.filter(p=>p[1]()).length;
@@ -1958,7 +1968,7 @@ const progress=()=>S.level+'|'+myInv();
 function hit(ev,min=0){if(!TRACK||TEST)return;sentAt=Date.now();sentSig=progress();const x=S.turfNext;try{fetch(TRACK,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...who(),ev,min,level:S.level,money:S.money,best:S.best,rank:RANKS[myRank()][1],cards:S.stars.reduce((a,b)=>a+b,0),
  gang:S.gang||'',ref:startRef(),badge:(S.refN||0)>=25?S.badge||'':'',raidAt:x?x.at:0,raidWho:x?x.who:'',raidPoint:x?CARDS[x.i].name:'',inv:myInv()})}).catch(()=>{})}catch{}}
 /* купленные звёзды считает таблица: добавляем только то, чего в игре ещё нет */
-const applyPaid=(total,back)=>{const was=donLv();if(back!=null)S.donBack=back;const add=(total||0)-(S.paidSeen||0);if(add>0){S.xtr=(S.xtr||0)+add;S.paidSeen=total;save()}const lv=donLv();if(lv>was)toast(`Перстень «Кормилец»: доход +${DON[lv][1]}%`);return add>0};
+const applyPaid=(total,back)=>{const was=donLv();if(back!=null)S.donBack=back;const add=(total||0)-(S.paidSeen||0);if(add>0){S.xtr=(S.xtr||0)+add;S.paidSeen=total;save()}const lv=donLv();if(lv>was)toast(was<0?'Перстень «Кормилец» твой!':'Перстень «Кормилец» подрос!');return add>0};
 let paying=false;
 async function payStars(need,then){if(paying)return;const w=window.Telegram&&Telegram.WebApp;
  if(!TRACK||!tgUser()||!w||!w.openInvoice)return toast('Звёзды можно купить только в игре внутри Telegram');
@@ -2019,7 +2029,7 @@ function cabinet(){const m=me(),top=Math.max(3,S.level+1);
  const golds=partsAll().filter(p=>cardsOf(p[0])[2]>0);
  sheet(`<div class="cabhead"><img src="${m.photo}" alt="" onerror="this.onerror=null;this.src=ART.me_face"><div><b>${esc(m.name)}</b><small>${RANKS[myRank()][1]}, заходил ${(S.vhod&&S.vhod.n)||1} дн.</small></div></div>
  <h3>Именные</h3><div class="shelf lv">${Array.from({length:Math.min(top,LEVELS.length)},(_,i)=>lvlCard(i+1,1)).join('')}</div>
- <h3>Лимитированные</h3><div class="shelf">${tile('bag',ART.gs_bag,'Сумка из общака','из 1000',S.obshak)}${tile('pahan',ART.gr3,'Перстень Пахана','из 13, за корешей',0)}${tile('don',ART['don'+Math.max(0,donLv())],'Перстень «Кормилец»',donLv()<0?'от 3 ⭐, первый сезон':'доход +'+DON[donLv()][1]+'%',donLv()>=0)}${RINGS.map((r,i)=>tile('ring'+i,ART['gr'+i],'Перстень '+r[0],S.worn===i?'надет':S.rings[i]?'твой':i===3?'из 100, Золотой Сад':'Золотой Сад',S.rings[i])).join('')}</div>
+ <h3>Лимитированные</h3><div class="shelf">${tile('bag',ART.gs_bag,'Сумка из общака','из 1000',S.obshak)}${tile('pahan',ART.gr3,'Перстень Пахана','из 13, за корешей',0)}${tile('don',ART['don'+Math.max(0,donLv())],'Перстень «Кормилец»',donLv()<0?'от 3 ⭐, первый сезон':'твой',donLv()>=0)}${RINGS.map((r,i)=>tile('ring'+i,ART['gr'+i],'Перстень '+r[0],S.worn===i?'надет':S.rings[i]?'твой':i===3?'из 100, Золотой Сад':'Золотой Сад',S.rings[i])).join('')}</div>
  <h3>Редкие</h3><div class="shelf">${tile('mine',ART.mine,'Золотой прииск',mineOn()?'твой':S.mine.lost?'отжали':'карта '+pieces()+' из 4',mineOn())}
  ${FORGE.map(r=>tile('forge_'+r[0],ART['forge_'+r[0]],r[1],forged(r[0])?(upLv(r[0])?'+'+upLv(r[0]):'выкован'):'Кузня, по рецепту',forged(r[0]))).join('')}
  ${[0,1,2,3].map(i=>tile('chet'+i,ART['chet'+i],'Козырные '+CHET[i][0],chKoz(i)?'+6%':'4 одинаковые в Кузне',chKoz(i))).join('')}
