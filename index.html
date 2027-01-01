@@ -1878,14 +1878,28 @@ function mineTick(dt){const m=S.mine;{const over=busyMen()-S.y.men;if(over>0)m.g
 /* ---------- кто играет: Telegram, иначе наш пацан ---------- */
 const tgUser=()=>{try{return Telegram.WebApp.initDataUnsafe.user||null}catch{return null}};
 /* лидерборд берётся из той же таблицы: имя, звание, прокачка, баблос */
+/* что есть у игрока: уровни карточек; перстни; какой надет */
+const myInv=()=>S.stars.join('.')+';'+S.rings.map(Number).join('')+';'+(S.worn==null?'':S.worn);
+const leadRow=(p,i)=>`<div class="row" data-lead="${i}" style="cursor:pointer"><b>${i+1}</b><div><b>${p.badge?'<span class="y">'+esc(p.badge)+'</span> ':''}${esc(p.name)}${p.me?' (ты)':''}</b><small>${p.title?'<span class="y">'+esc(p.title)+'</span>, ':''}${esc(p.rank)}, прокачка ${n(p.cards)}</small></div><b>${n(p.money)} ›</b></div>`;
+function leadCard(p,back){const [st='',rg='',worn='']=(p.inv||'').split(';'),k=st.split('.').map(Number);
+ const group=([cat,title])=>{const own=CARDS.filter(c=>c.cat===cat&&k[c.i]>0);return own.length?`<h3>${esc(title.split(':')[0])}</h3><div class="shelf">${own.map(c=>`<div style="text-align:center;min-width:0"><img src="${pic(c.i,k[c.i])}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:contain"><small style="display:block">${esc(c.name)}</small><small class="y">${k[c.i]}</small></div>`).join('')}</div>`:''};
+ const rings=RINGS.map(([name],i)=>rg[i]==='1'?`<div style="text-align:center"><img src="${ART['gr'+i]}" alt="" style="width:100%;aspect-ratio:1;object-fit:contain"><small style="display:block">${esc(name)}</small>${worn===String(i)?'<small class="y">надет</small>':''}</div>`:'').join('');
+ const body=CATS.map(group).join('')+(rings?`<h3>Перстни</h3><div class="shelf">${rings}</div>`:'');
+ sheet(`<h2>${p.badge?'<span class="y">'+esc(p.badge)+'</span> ':''}${p.named===false?'Бригада без названия':esc(p.name)}</h2><p>${p.title?'<span class="y">'+esc(p.title)+'</span>. ':''}${esc(p.rank)}${p.level?', уровень '+n(p.level):''}. Баблос: <b class="y">${n(p.money)}</b>. Прокачка: ${n(p.cards)}.</p>${body||'<p class="dim">'+(p.inv?'Пока пусто.':'Что у него есть, увидим, когда он зайдёт в игру.')+'</p>'}<button class="ghost" id="lback">Назад к лидерам</button>`);
+ $('lback').onclick=back}
 async function leaders(){
  const show=body=>sheet(`<h2>Лидерборд района</h2>${body}<button class="ghost" data-x>Закрыть</button>`);
  if(!TRACK)return show('<p class="dim">Таблица ещё не подключена.</p>');
  show('<p class="dim">Смотрим, кто поднялся…</p>');const mine=modal;
- let html;try{const u=tgUser();let id=u?String(u.id):'';if(!id)id=localStorage.getItem('bratva_uid')||'';
-  const list=await(await fetch(TRACK+'?me='+encodeURIComponent(id))).json();
-  html=list.length?list.map((p,i)=>`<div class="row"><b>${i+1}</b><div><b>${p.badge?'<span class="y">'+esc(p.badge)+'</span> ':''}${esc(p.name)}${p.me?' (ты)':''}</b><small>${p.title?'<span class="y">'+esc(p.title)+'</span>, ':''}${esc(p.rank)}, прокачка ${n(p.cards)}</small></div><b>${n(p.money)}</b></div>`).join(''):'<p class="dim">Пока пусто. Будь первым.</p>'}catch{html='<p class="dim">Нет связи с таблицей. Попробуй позже.</p>'}
- if(modal===mine)show(html)}
+ let list;try{hit('ping',passed());const u=tgUser();let id=u?String(u.id):'';if(!id)id=localStorage.getItem('bratva_uid')||'';
+  list=await(await fetch(TRACK+'?me='+encodeURIComponent(id))).json()}catch{list=null}
+ if(modal!==mine)return;
+ if(!list)return show('<p class="dim">Нет связи с таблицей. Попробуй позже.</p>');
+ /* свою строку берём из игры: в таблице она отстаёт */
+ list.forEach(p=>{if(p.me)Object.assign(p,{money:Math.round(S.money),rank:RANKS[myRank()][1],level:S.level,cards:S.stars.reduce((a,b)=>a+b,0),inv:myInv(),named:!!S.gang})});
+ const boss=p=>p.title==='Крёстный отец'?1:0;list.sort((a,b)=>boss(b)-boss(a)||b.money-a.money);
+ const draw_=()=>{show(list.length?list.map(leadRow).join(''):'<p class="dim">Пока пусто. Будь первым.</p>');document.querySelectorAll('[data-lead]').forEach(r=>r.onclick=()=>leadCard(list[+r.dataset.lead],draw_))};
+ draw_()}
 /* статистика, бригады и кенты живут в Google Таблице; в тестовом режиме ничего не отправляется */
 const TRACK='https://script.google.com/macros/s/AKfycbw5J2We8OPS5r8RdXCvDUaORHuaOSoMBAs0sPo-7zPukEjNI2DMnnUxdYvCcOT_UW1t/exec';
 const who=()=>{const u=tgUser();if(u)return{id:String(u.id),name:[u.first_name,u.last_name].filter(Boolean).join(' '),nick:u.username?'@'+u.username:'',from:'Telegram'};
@@ -1894,7 +1908,7 @@ const startRef=()=>{try{const m=/^ref_(\d+)$/.exec(Telegram.WebApp.initDataUnsaf
 let since=Date.now();
 const passed=()=>{const min=Math.round((Date.now()-since)/60000);if(min)since=Date.now();return min};
 function hit(ev,min=0){if(!TRACK||TEST)return;const x=S.turfNext;try{fetch(TRACK,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({...who(),ev,min,level:S.level,money:S.money,best:S.best,rank:RANKS[myRank()][1],cards:S.stars.reduce((a,b)=>a+b,0),
- gang:S.gang||'',ref:startRef(),badge:(S.refN||0)>=25?S.badge||'':'',raidAt:x?x.at:0,raidWho:x?x.who:'',raidPoint:x?CARDS[x.i].name:''})}).catch(()=>{})}catch{}}
+ gang:S.gang||'',ref:startRef(),badge:(S.refN||0)>=25?S.badge||'':'',raidAt:x?x.at:0,raidWho:x?x.who:'',raidPoint:x?CARDS[x.i].name:'',inv:myInv()})}).catch(()=>{})}catch{}}
 /* что насчитала таблица: кто пришёл по ссылке, чьи бригады наезжают, имя бота */
 async function sync(){if(!TRACK||TEST)return;let d;try{d=await(await fetch(TRACK+'?sync='+encodeURIComponent(who().id))).json()}catch{return}
  if(!d||Array.isArray(d)||!d.pals)return;
