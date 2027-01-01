@@ -115,6 +115,7 @@ h3{font:700 16px O,sans-serif;margin:10px 0 6px;color:#e0b045}h3 small{font:400 
 @keyframes menya{0%,100%{box-shadow:0 0 0 0 #ffcc4400}50%{box-shadow:0 0 0 7px #ffcc4466,0 0 18px 6px #ffcc44aa}}
 .pack{display:flex;justify-content:center}.pack img{width:170px;height:170px;object-fit:contain}.packsum{text-align:center;font:700 28px O,sans-serif;color:#7ddc6a;margin:4px 0}
 .packad{width:100%;margin:8px 0;padding:10px;border-radius:14px;border:2px solid #7a6030;background:linear-gradient(#4a3814,#261c0a);color:#f4ead5;text-align:center}.packad b{display:block;font:700 16px O,sans-serif;color:#ffd97a}.packad span{font-size:12px}
+#promo{position:fixed;inset:0;z-index:19;display:flex;align-items:center;justify-content:center;padding:20px;background:#000c}.promobox{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center;background:#1c1813;border:2px solid #e0b045;border-radius:18px;padding:20px 16px}.promobox h2,.promobox p{margin:0}.promobox .gold,.promobox .ghost{width:100%}.promox{background:none;border:0;color:#a89c86;font:400 15px O,sans-serif;min-height:36px}
 #toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:20;background:#2a2016;border:1px solid #e0b045;border-radius:12px;padding:8px 14px;max-width:90%;width:max-content;text-align:center;pointer-events:none}
 .arena{position:fixed;inset:0;z-index:12;margin:0 auto;max-width:440px;overflow:hidden;background:#0d0b09;touch-action:manipulation}
 .arena .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
@@ -1971,8 +1972,14 @@ function hit(ev,min=0){if(!TRACK||TEST)return;sentAt=Date.now();sentSig=progress
 /* купленные звёзды считает таблица: добавляем только то, чего в игре ещё нет */
 const applyPaid=(total,back)=>{const was=donLv();if(back!=null)S.donBack=back;const add=(total||0)-(S.paidSeen||0);if(add>0){S.xtr=(S.xtr||0)+add;S.paidSeen=total;save()}const lv=donLv();if(lv>was)toast(was<0?'Перстень «Кормилец» твой!':'Перстень «Кормилец» подрос!');return add>0};
 let paying=false;
+/* перед счётом — наша реклама: игрок идёт к Меняле или платит сразу */
+function menyalaFirst(need){return new Promise(done=>{if($('#promo'))return done(false);const b=document.createElement('div');b.id='promo';
+ b.innerHTML=`<section class="promobox" role="dialog" aria-modal="true"><h2>Stars на 30% дешевле</h2><p>Не переплачивай: возьми звёзды у Менялы, а потом вернись и оплати ими.</p><button class="gold" id="promoGo">Купить у Менялы</button><button class="ghost" id="promoPay">Оплатить сейчас ${n(need)} ⭐</button><button class="promox" id="promoX">Отмена</button></section>`;
+ document.body.appendChild(b);const end=v=>{b.remove();done(v)};
+ b.querySelector('#promoGo').onclick=()=>openUrl(BOT);b.querySelector('#promoPay').onclick=()=>end(true);b.querySelector('#promoX').onclick=()=>end(false)})}
 async function payStars(need,then){if(paying)return;const w=window.Telegram&&Telegram.WebApp;
  if(!TRACK||!tgUser()||!w||!w.openInvoice)return toast('Звёзды можно купить только в игре внутри Telegram');
+ if(!await menyalaFirst(need))return;if(paying)return;
  paying=true;toast('Открываем оплату…');const id=encodeURIComponent(who().id),get=q=>fetch(TRACK+q).then(r=>r.json());
  try{const {link}=await get('?invoice='+need+'&id='+id);if(!link)throw 0;
   w.openInvoice(link,async status=>{if(status!=='paid'){paying=false;if(status==='failed')toast('Оплата не прошла');return}
