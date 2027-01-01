@@ -1873,7 +1873,7 @@ async function leaders(){
   html=list.length?list.map((p,i)=>`<div class="row"><b>${i+1}</b><div><b>${esc(p.name)}${p.me?' (ты)':''}</b><small>${esc(p.rank)}, прокачка ${n(p.cards)}</small></div><b>${n(p.money)}</b></div>`).join(''):'<p class="dim">Пока пусто. Будь первым.</p>'}catch{html='<p class="dim">Нет связи с таблицей. Попробуй позже.</p>'}
  if(modal===mine)show(html)}
 /* статистика заходов в Google Таблицу: пока адрес пустой, ничего не отправляется; в тестовом режиме тоже */
-const TRACK='';
+const TRACK='https://script.google.com/macros/s/AKfycbw5J2We8OPS5r8RdXCvDUaORHuaOSoMBAs0sPo-7zPukEjNI2DMnnUxdYvCcOT_UW1t/exec';
 {let since=Date.now();
  const who=()=>{const u=tgUser();if(u)return{id:String(u.id),name:[u.first_name,u.last_name].filter(Boolean).join(' '),nick:u.username?'@'+u.username:'',from:'Telegram'};
   let id='';try{id=localStorage.getItem('bratva_uid');if(!id){id='web-'+Math.random().toString(36).slice(2,10);localStorage.setItem('bratva_uid',id)}}catch{id='web-?'}return{id,name:'',nick:'',from:'браузер'}};
