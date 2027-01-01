@@ -115,7 +115,7 @@ h3{font:700 16px O,sans-serif;margin:10px 0 6px;color:#e0b045}h3 small{font:400 
 @keyframes menya{0%,100%{box-shadow:0 0 0 0 #ffcc4400}50%{box-shadow:0 0 0 7px #ffcc4466,0 0 18px 6px #ffcc44aa}}
 .pack{display:flex;justify-content:center}.pack img{width:170px;height:170px;object-fit:contain}.packsum{text-align:center;font:700 28px O,sans-serif;color:#7ddc6a;margin:4px 0}
 .packad{width:100%;margin:8px 0;padding:10px;border-radius:14px;border:2px solid #7a6030;background:linear-gradient(#4a3814,#261c0a);color:#f4ead5;text-align:center}.packad b{display:block;font:700 16px O,sans-serif;color:#ffd97a}.packad span{font-size:12px}
-#promo{position:fixed;inset:0;z-index:19;display:flex;align-items:center;justify-content:center;padding:20px;background:#000c}.promobox{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center;background:#1c1813;border:2px solid #e0b045;border-radius:18px;padding:20px 16px}.promobox h2,.promobox p{margin:0}.promobox .gold,.promobox .ghost{width:100%}.promox{background:none;border:0;color:#a89c86;font:400 15px O,sans-serif;min-height:36px}
+#paypromo{position:fixed;inset:0;z-index:19;display:flex;align-items:center;justify-content:center;padding:20px;background:#000c}.promobox{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center;background:#1c1813;border:2px solid #e0b045;border-radius:18px;padding:20px 16px}.promobox h2,.promobox p{margin:0}.promobox .gold,.promobox .ghost{width:100%}.promox{background:none;border:0;color:#a89c86;font:400 15px O,sans-serif;min-height:36px}
 .donback{flex-shrink:0;border:2px dashed #f0bd45;border-radius:12px;background:#3a2a08;color:#ffe27a;font:700 18px/1.3 O,sans-serif;padding:9px 12px}
 #toast{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:20;background:#2a2016;border:1px solid #e0b045;border-radius:12px;padding:8px 14px;max-width:90%;width:max-content;text-align:center;pointer-events:none}
 .arena{position:fixed;inset:0;z-index:12;margin:0 auto;max-width:440px;overflow:hidden;background:#0d0b09;touch-action:manipulation}
@@ -1045,7 +1045,7 @@ let AD,BOT,BOTNAME;
 function setAds(j){j=j||{};const str=(v,d)=>typeof v==='string'&&v.trim()?v.trim():d,pic=v=>/^data:image\/(png|webp|jpeg);base64,[\w+\/=]+$/.test(v)?v:'';
  AD={};for(const k of ['box','swap','bank','sponsor']){const d=ADDEF[k],v=j[k]||{};AD[k]={title:str(v.title,d.title),text:str(v.text,d.text),img:pic(v.img)}}
  BOT=/^https:\/\/[^\s"'<>]+$/.test(j.link)&&!/aquadpuabot|menyalastarsbot\/?$/i.test(j.link)?j.link:ADDEF.link; // старый адрес бота из сохранённой рекламы не берём
- const m=/^https:\/\/t\.me\/(\w+)$/.exec(BOT);BOTNAME=m?'@'+m[1]:new URL(BOT).hostname}
+ const m=/^https:\/\/t\.me\/(\w+)(?:[\/?#].*)?$/.exec(BOT);BOTNAME=m?'@'+m[1]:new URL(BOT).hostname}
 const RATEWAIT=3*3600e3,SLIDE=5000,FRESH=24*3600e3;
 /* курс берём из файла рядом с обменником; нет файла или старше суток: слайда с курсом нет */
 let rates=null;
@@ -1977,7 +1977,7 @@ const applyPaid=(total,back)=>{const was=donLv();if(back!=null)S.donBack=back;if
  const gone=(back||0)-(S.backSeen||0);if(back!=null&&gone>0){S.xtr=Math.max(0,(S.xtr||0)-gone);S.backSeen=back;save()}const lv=donLv();if(lv>was)toast(was<0?'Перстень «Кормилец» твой!':'Перстень «Кормилец» подрос!');return add>0};
 let paying=false;
 /* перед счётом — наша реклама: игрок идёт к Меняле или платит сразу */
-function menyalaFirst(need){return new Promise(done=>{if($('#promo'))return done(false);const b=document.createElement('div');b.id='promo';
+function menyalaFirst(need){return new Promise(done=>{if($('paypromo'))return done(false);const b=document.createElement('div');b.id='paypromo';
  b.innerHTML=`<section class="promobox" role="dialog" aria-modal="true"><h2>К оплате ${n(need)} ⭐</h2><p>Сами звёзды у Менялы на 30% дешевле, чем в Телеграме. Возьми у него, вернись и оплати ими.</p><button class="gold" id="promoGo">Взять звёзды у Менялы</button><button class="ghost" id="promoPay">Оплатить сейчас ${n(need)} ⭐</button><button class="promox" id="promoX">Отмена</button></section>`;
  document.body.appendChild(b);const end=v=>{b.remove();done(v)};
  b.querySelector('#promoGo').onclick=()=>openUrl(BOT);b.querySelector('#promoPay').onclick=()=>end(true);b.querySelector('#promoX').onclick=()=>end(false)})}
@@ -2218,7 +2218,7 @@ function adminDoor(){if(!TEST)return;const h=modal&&modal.querySelector('h2');if
  const tt=document.createElement('button');tt.className='ghost';tt.id='testTurf';tt.textContent='Тест: наезд на точку';tt.onclick=()=>{if(myPoints().length<TURFMIN)return toast('Нужно хотя бы три точки');close();act(()=>{turfHit()})};b.after(tt)}
 const BLOCKS={box:['Баннер вверху: барсетка',1],swap:['Баннер вверху: второй слайд',1],bank:['Карточка в «Банке»',1],sponsor:['Сообщение «Наш спонсор»',0]};
 function redraw(){$('view').dataset.html='';ad();draw()}
-function adminSheet(){const D=JSON.parse(JSON.stringify({link:BOTNAME.startsWith('@')?BOTNAME:BOT,box:AD.box,swap:AD.swap,bank:AD.bank,sponsor:AD.sponsor}));
+function adminSheet(){const D=JSON.parse(JSON.stringify({link:BOT,box:AD.box,swap:AD.swap,bank:AD.bank,sponsor:AD.sponsor}));
  sheet(`<h2>Админка рекламы</h2><label class="af">Ссылка для всех кнопок<input id="a_link" class="field" value="${esc(D.link)}" placeholder="@имя_бота или https://..."></label>
  ${Object.entries(BLOCKS).map(([k,[t,pic]])=>`<fieldset class="ab"><legend>${t}</legend><label class="af">Заголовок<input class="field" data-k="${k}" data-f="title" maxlength="60" value="${esc(D[k].title)}"></label><label class="af">Текст<textarea class="field" data-k="${k}" data-f="text" maxlength="220">${esc(D[k].text)}</textarea></label>${pic?`<div class="apic"><img data-pv="${k}" src="${D[k].img}" alt="" ${D[k].img?'':'hidden'}><label class="ghost pickfile">Своя картинка<input type="file" accept="image/*" data-img="${k}" hidden></label><button class="ghost" data-drop="${k}">Обычная</button></div>`:''}</fieldset>`).join('')}
  <label class="af">Ключ GitHub, чтобы изменения увидели все игроки<input id="a_key" class="field" type="password" autocomplete="off" value="${esc(ls(GHKEY))}" placeholder="без ключа меняется только у тебя"></label>
