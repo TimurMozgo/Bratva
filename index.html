@@ -274,10 +274,9 @@ nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;pa
 .card.t4,.card.t5{box-shadow:0 0 5px color-mix(in srgb,var(--a) 45%,transparent),0 4px 0 #070605}
 .card.mine[class*=" t"]{background:radial-gradient(85% 52% at 50% 27%,color-mix(in srgb,var(--a) 72%,var(--b)),var(--b) 70%,#17120e)}
 /* объём только в открытой карточке */
-.sheet .gc:not(.t0) .gc-art .obj{transform-origin:50% 100%;filter:drop-shadow(0 8px 6px #000c);animation:gcturn 6s ease-in-out var(--clock,0s) infinite}
+.sheet .gc:not(.t0) .gc-art .obj{transform-origin:50% 100%;filter:drop-shadow(0 8px 6px #000c)}
 .sheet .show.mine{overflow:hidden;isolation:isolate}
-.sheet .show.mine .obj{animation:turn 6s ease-in-out var(--clock,0s) infinite}
-.sheet .show.mine::before{content:'';position:absolute;z-index:-1;left:30%;right:30%;bottom:8px;height:16px;border-radius:50%;background:#000b;filter:blur(5px);animation:shade 6s ease-in-out var(--clock,0s) infinite}
+.sheet .show.mine::before{content:'';position:absolute;z-index:-1;left:30%;right:30%;bottom:8px;height:16px;border-radius:50%;background:#000b;filter:blur(5px);}
 .sheet .gc:not(.t0) .gc-art::after,.sheet .show.mine::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,#fff0 42%,#ffffff22 50%,#fff0 58%);transform:translateX(-120%);animation:glint 6s linear var(--clock,0s) infinite}
 @keyframes gcturn{0%,100%{transform:translateX(-50%) perspective(500px) rotateY(-20deg) scale(1.04)}50%{transform:translateX(-50%) perspective(500px) rotateY(20deg) scale(1.04)}}
 @keyframes turn{0%,100%{transform:perspective(500px) rotateY(-24deg) translateX(-5px)}50%{transform:perspective(500px) rotateY(24deg) translateX(5px)}}
@@ -366,7 +365,7 @@ nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;pa
 .chet em{font:normal 11px sans-serif;color:#b9ae97}
 @keyframes fFire{40%{opacity:.45;transform:scale(1.08)}70%{opacity:.9}}@keyframes fBeat{50%{transform:scale(1.09)}}@keyframes fShake{25%{transform:translate(3px,-2px)}75%{transform:translate(-3px,2px)}}@keyframes fFly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}@keyframes fPop{from{transform:scale(.4);opacity:0}}
 .coll{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0}.chet{border:2px solid #4f8fd9;border-radius:14px;background:linear-gradient(#1f3048,#1c1712 75%);padding:6px;color:#eadfc6;display:grid;gap:2px}.chet img{width:100%;height:120px;object-fit:contain}.chet b{font:700 14px O,sans-serif}.chet small{color:#8fe08a}
-.sheet .live{perspective:800px;display:grid;justify-items:center;flex-shrink:0;width:100%}.lv3>div{position:relative;display:inline-block}.lv3 img{display:block;height:min(200px,28vh);max-width:100%}.lv3.spin>div{animation:lvTurn 6s ease-in-out infinite}.lv3.swing>div{transform-origin:50% 0;animation:lvSwing 3.4s ease-in-out infinite}
+.sheet .live{perspective:800px;display:grid;justify-items:center;flex-shrink:0;width:100%}.lv3>div{position:relative;display:inline-block}.lv3 img{display:block;height:min(200px,28vh);max-width:100%}.lv3.swing>div{transform-origin:50% 0;animation:lvSwing 3.4s ease-in-out infinite}
 .lv3 u{position:absolute;inset:0;overflow:hidden;-webkit-mask-size:100% 100%;mask-size:100% 100%;text-decoration:none}.lv3 u::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:38%;background:linear-gradient(90deg,#0000,#fff6c8aa,#0000);transform:translateX(-160%) skewX(-22deg);animation:lvSweep 3.2s ease-in-out infinite}
 .lv3 i{position:absolute;width:36px;height:36px;margin:-18px;background:radial-gradient(#fff 0 6%,#fff0 26%),linear-gradient(#0000 47%,#fff 50%,#0000 53%),linear-gradient(90deg,#0000 47%,#fff 50%,#0000 53%);-webkit-mask:radial-gradient(#000,#0000 68%);mask:radial-gradient(#000,#0000 68%);opacity:0;animation:lvTw 3.5s infinite}
 @keyframes lvTurn{0%,100%{transform:translateY(0) rotateY(-20deg)}50%{transform:translateY(-10px) rotateY(20deg)}}@keyframes lvSwing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}@keyframes lvSweep{0%,35%{transform:translateX(-160%) skewX(-22deg)}75%,100%{transform:translateX(330%) skewX(-22deg)}}@keyframes lvTw{0%,70%,100%{opacity:0;transform:scale(.2)}82%{opacity:1;transform:scale(1) rotate(40deg)}}
@@ -2186,7 +2185,7 @@ function tick(){meIcon();const now=Date.now(),raw=Math.max(0,(now-S.at)/1000),dt
  rot();if(now-savedAt>3000||now<savedAt){savedAt=now;save()}
  if(!document.hidden)draw()}
 /* вышла новая версия: игра сама перезагружается, когда не идут бой, гонка, оплата и не открыто окно. Номер версии подставляет build.py */
-const VER='c38ee12a5a';
+const VER='4a5c4e7c38';
 async function fresher(){/* на заставке игра тоже «занята», но перезагружаться там как раз лучше всего */
  const calm=()=>{const sp=$('splash');return !paying&&!modal&&tab!=='race'&&(!busy||!!sp&&!sp.classList.contains('out'))};if(!location.protocol.startsWith('http')||!calm())return;
  try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{10}$/.test(v)||v===VER||!calm()||sessionStorage.getItem('upd')===v)return;
