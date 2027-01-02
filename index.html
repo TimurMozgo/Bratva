@@ -475,10 +475,8 @@ body.sub #app header>.title{display:none}
 #app nav button[aria-current=true]{background:linear-gradient(#6a5220,#3f300f);border-color:#f0bd45;color:#ffd97a;box-shadow:0 0 12px #f0bd4566}
 .pth{margin:4px 2px 0;font:700 19px O,sans-serif;color:#fff;text-transform:uppercase;flex-shrink:0}
 .cards.ptc{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex-shrink:0}
-#app .ptc .card{--c:#b06cf0;border:2px solid var(--c);border-radius:18px;background:radial-gradient(110% 70% at 50% 30%,color-mix(in srgb,var(--c) 40%,#121a28),#121a28 85%);box-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent)}
-#app .ptc:first-of-type .card:nth-child(2){--c:#3fb6e8}
-#app .ptc .card:nth-child(4n+3){--c:#d9b23c}#app .ptc .card:nth-child(4n+4){--c:#e07b35}
-#app .bw~.ptc .card:nth-child(4n+1){--c:#d9b23c}#app .bw~.ptc .card:nth-child(4n+2){--c:#e07b35}#app .bw~.ptc .card:nth-child(4n+3){--c:#4fc47a}#app .bw~.ptc .card:nth-child(4n+4){--c:#6c8cf0}
+#app .ptc .card{--c:#56606f;border:2px solid var(--c);border-radius:18px;background:radial-gradient(110% 70% at 50% 30%,color-mix(in srgb,var(--c) 40%,#121a28),#121a28 85%);box-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent)}
+#app .ptc .card.mine{--c:var(--a)}
 .ptc .card img{height:96px}.ptc .card:not(.mine) img:not(.stamp):not(.grate){filter:grayscale(.85) brightness(.75)}
 .cards.ptc .card>b{font-size:14px;text-transform:uppercase;min-height:1.2em}.ptc .pinc{font:700 14px O,sans-serif;color:#ffd97a}
 .bw{display:flex;justify-content:center;flex-shrink:0;padding:4px 0;filter:drop-shadow(0 0 9px #ffb62ecc)}
@@ -2188,7 +2186,7 @@ function tick(){meIcon();const now=Date.now(),raw=Math.max(0,(now-S.at)/1000),dt
  rot();if(now-savedAt>3000||now<savedAt){savedAt=now;save()}
  if(!document.hidden)draw()}
 /* вышла новая версия: игра сама перезагружается, когда не идут бой, гонка, оплата и не открыто окно. Номер версии подставляет build.py */
-const VER='eecbd4a31c';
+const VER='35e356be7b';
 async function fresher(){/* на заставке игра тоже «занята», но перезагружаться там как раз лучше всего */
  const calm=()=>{const sp=$('splash');return !paying&&!modal&&tab!=='race'&&(!busy||!!sp&&!sp.classList.contains('out'))};if(!location.protocol.startsWith('http')||!calm())return;
  try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{10}$/.test(v)||v===VER||!calm()||sessionStorage.getItem('upd')===v)return;
