@@ -461,6 +461,8 @@ body.incat #ad,body.incat #packs{display:none}body.incat .cards{grid-template-co
 #app #me.pop{left:2px;top:auto;bottom:0;transform:none;width:74px;height:94px;border:0;border-radius:0 0 0 11px;background:none;overflow:visible;aspect-ratio:auto;z-index:2}
 #app #me.pop img{object-fit:contain;object-position:center bottom;border-radius:0 0 0 11px;filter:drop-shadow(0 0 5px #3aa0e0aa)}
 body.sub #app header>.title{display:none}
+/* в подразделах названия сверху нет: оставляем голове героя своё место, чтобы её не срезало */
+body.sub #app:not(.compact) header{padding-top:18px}body.sub #app:not(.compact) #me.pop{height:calc(100% + 14px)}
 #app #flow{gap:8px;margin-bottom:6px;color:#cfd8e3;font-size:13px}
 #app #flow span{border-radius:12px;padding:5px 4px;background:linear-gradient(#16382a,#0f281e);border:1.5px solid #3c9a62}
 #app #flow span+span,#app #flow.minus span{background:linear-gradient(#3d1a1e,#2a1014);border-color:#b8454a}
@@ -2193,7 +2195,7 @@ function tick(){meIcon();const now=Date.now(),raw=Math.max(0,(now-S.at)/1000),dt
  rot();if(now-savedAt>3000||now<savedAt){savedAt=now;save()}
  if(!document.hidden)draw()}
 /* вышла новая версия: игра сама перезагружается, когда не идут бой, гонка, оплата и не открыто окно. Номер версии подставляет build.py */
-const VER='94f07f71a7';
+const VER='6a9df6cc23';
 async function fresher(){/* на заставке игра тоже «занята», но перезагружаться там как раз лучше всего */
  const calm=()=>{const sp=$('splash');return !paying&&!modal&&tab!=='race'&&(!busy||!!sp&&!sp.classList.contains('out'))};if(!location.protocol.startsWith('http')||!calm())return;
  try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{10}$/.test(v)||v===VER||!calm()||sessionStorage.getItem('upd')===v)return;
