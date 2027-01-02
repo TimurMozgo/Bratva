@@ -391,7 +391,7 @@ body.inrace #ad,body.inrace #packs{display:none}body.inrace #view::after{display
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex-shrink:0}.acts button{margin:0;width:auto;min-width:0;min-height:48px;height:auto;padding:4px 2px;font-size:12.5px;line-height:1.2}
 .hubg{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(74px,1fr);gap:11px}
 .hubc{display:flex;align-items:center;gap:8px;margin:0;width:auto;min-width:0;padding:0 8px;border-radius:17px;border:2px solid #6a5530;background:radial-gradient(circle at 25% 50%,#3a2c16,#1b1612 75%);color:#f4ead2;text-align:left;overflow:hidden}
-.hubc img{width:54px;height:64px;object-fit:contain;flex-shrink:0}.hubc b{display:block;font:700 15px O,sans-serif}.hubc small{display:block;font:400 11.5px system-ui,sans-serif;color:#a89e8c}
+.hubc.shut{opacity:.55;filter:grayscale(1)}.hubc img{width:54px;height:64px;object-fit:contain;flex-shrink:0}.hubc b{display:block;font:700 15px O,sans-serif}.hubc small{display:block;font:400 11.5px system-ui,sans-serif;color:#a89e8c}
 body.incat #ad,body.incat #packs{display:none}body.incat .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #toHub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;width:auto;margin:0;padding:11px 26px;white-space:nowrap;border-radius:999px;border:2px solid #e0b045;background:#2a2012;color:#ffd97a;font:700 16px O,sans-serif;box-shadow:0 4px 14px #000c}#toHub:active{transform:translateX(-50%) scale(.96)}
 /* последние кнопки списка выезжают из-под кружков */
@@ -876,7 +876,7 @@ function debtTick(dt,now){const d=S.loan;if(!d)return;
 const owned=()=>S.stars.filter(Boolean).length;
 /* босс рассчитан на все 20 карточек примерно 5 уровня */
 const BOSS=Math.round((10+CARDS.reduce((a,c)=>a+(['shmot','gun','men'].includes(c.cat)?val(c,NEED):0),0))*1.2),BOSSRESP=50;
-const ready=()=>S.stars.filter(k=>k>=NEED).length;
+const ready=()=>LV1().filter(c=>S.stars[c.i]>=NEED).length;
 const chance=d=>{if(!d)return 1;const k=power()/d;return k>=1.25?.95:Math.max(.05,Math.min(.95,(k-.6)*1.45))};
 /* ---------- с чем идти на стрелку ---------- */
 /* чем сильнее вещь, тем дороже: раздаём оружию его же цены и содержание по порядку силы */
@@ -997,6 +997,11 @@ const PART_ICO=[gico('<path d="M8 10h6l3-4h10v4h4l3 4h3v10h-4l-4 4H14l-4-5H6v4H3
  gico('<path d="M9 3h17v25H9z" fill="#e8483c" stroke="#140f0a" stroke-width="2"/><path d="M13 7h9v7h-9z" fill="#f4ead2"/><path d="M26 10l6 5v9a2.5 2.5 0 01-5 0v-6" fill="none" stroke="#c9ced6" stroke-width="3"/>')];
 /* ---------- разделы «Прокачки» ---------- */
 let cat='';
+/* первая волна: часть разделов под замком, чтобы новичок не терялся. Что открыть, тому убрать строчку отсюда; в режиме ?test открыто всё */
+const SOON=['ath','law','link','city','mine'],LV2=['car','race','forge'];
+function lockOf(k){if(TEST)return'';if(k==='city'&&cOn()||k==='mine'&&S.mine.on)return'';return SOON.includes(k)?'Скоро':LV2.includes(k)&&S.level<2?'Откроется на 2-м уровне':''}
+/* для босса первого уровня считаются только карточки открытых разделов */
+const LV1=()=>CARDS.filter(c=>c.cat!=='car'&&c.cat!=='link');
 const HUBS=[['pt','Точки'],['men','Бригада'],['shmot','Шмот'],['gun','Оружие'],['ath','Спортсмены'],['car','Тачки'],['law','Адвокаты'],['link','Связи'],['city','Центр города']];
 const catIds=k=>CARDS.filter(c=>c.cat===k).sort((a,b)=>{const at=c=>Math.max(...CHAINS.map(h=>h.indexOf(c.name)));return at(a)-at(b)}).map(c=>c.i);
 function hubInfo(k){if(k==='city')return[ART.lm_circus,(cOn()?1:0)+PLACES.filter(p=>hasPl(p.id)).length];if(k==='ath')return[athImg(Object.keys(ATH)[0]),Object.keys(ATH).filter(k=>S.ath[k]).length];if(k==='law')return[lawImg(0),S.lw+1];
@@ -1088,7 +1093,7 @@ const HIST=[],LAST={};let LIVE=null,histAt=0,newsAt=0;
 let naezdOn=false;
 function naezdDraw(){const bar=$('heatbar'),v=Math.round(Math.min(100,S.heat));if(!naezdOn){naezdOn=true;$('nzUaz').src=ART.uaz;$('nzCop').src=ART.cop}
  $('heat').style.width=(v?Math.max(1,Math.round(v/5))*5:0)+'%';$('nzPct').textContent=v+'%';bar.classList.toggle('hot',v>=70);bar.classList.toggle('paid',S.paid>0);$('nzName').textContent=S.paid>0?'Менты прикормлены':v>=70?'Менты рядом! Занеси долю':'Ментовской наезд';bar.onclick=heatSheet}
-function lockDraw(){const b=document.querySelector('nav [data-t="race"]');if(!S.stars[DRIVER])S.jail=null;const t=(!S.stars[DRIVER]||S.jail?'🔒 ':'')+'Гонки';if(b&&b.textContent!==t)b.textContent=t}
+function lockDraw(){const b=document.querySelector('nav [data-t="race"]');if(!S.stars[DRIVER])S.jail=null;const t=(lockOf('race')||!S.stars[DRIVER]||S.jail?'🔒 ':'')+'Гонки';if(b&&b.textContent!==t)b.textContent=t;const f=document.querySelector('nav [data-t="forge"]'),u=(lockOf('forge')?'🔒 ':'')+'Кузня';if(f&&f.textContent!==u)f.textContent=u}
 function histTick(){if(Date.now()-histAt<1000)return;histAt=Date.now();HIST.push(S.money-(S.money<0?0:0));if(HIST.length>60)HIST.shift()}
 const atNeed=cat=>CARDS.reduce((a,c)=>a+(c.cat===cat?val(c,NEED):0),0);
 const spent=()=>CARDS.reduce((a,c)=>{for(let k=(c.i in GUARD)?1:0;k<S.stars[c.i];k++)a+=price(c,k);return a},0);
@@ -1214,18 +1219,18 @@ const VIEW={
   <p class="dim">Падают одного вида, пока не хватит на крафт, потом следующий. Лишние меняются на баблос. 4 одинаковых перековываются в Кузне в козырные (+6%), полный набор из разных даёт ещё +5% к крутости.</p>`)){
    on('dealBtn',dealSheet);palsBind();
    document.querySelectorAll('[data-chet]').forEach(x=>x.onclick=()=>{const i=+x.dataset.chet,c=CHET[i];sheet(`<div class="live">${liveItem('chet'+i)}</div><h2>${c[0]}</h2><p>${c[1]} +${chKoz(i)?6:3}%. ${chKoz(i)?'Козырные.':chN(i)?'У тебя '+chN(i)+' шт.':'У тебя пока нет.'}</p><p class="dim">Приходят за приглашённого кореша. Четыре одинаковых перековываются в козырные.</p><button class="gold" data-x>Понял</button>`,{tall:1})})}},
- cards(){const got=ready(),all=got===CARDS.length;
+ cards(){const got=ready(),all=got===LV1().length;
   const grid=ids=>`<div class="cards">${ids.map(i=>CARDS[i]).map(c=>{const k=S.stars[c.i];const f=caste(c.i);return `<button class="card ${f?'fallen':k?'mine t'+tier(k):''} ${jailed(c.i)?'jailed':''}" data-c="${c.i}">${f?fallStamp(c.i):stamp(c.i)}${jailed(c.i)?grate():''}${S.turf[c.i]?'<span class="krysha">Крышуют −30%</span>':''}<img src="${pic(c.i,k)}" alt=""><b>${c.name}</b>${stars(k)}${TRAITS[c.i]?`<span class="mini">${pcts(c.i,k).map((v,j)=>`<span>${PSHORT[j]}${pc(v)}</span>`).join('')}</span>`:''}<em data-cost="${f?ransom(c.i):!k&&(c.i in GUARD||blocked(c))?1e15:k<STARS?price(c,k):1e15}">${f?'Отмазать: '+n(ransom(c.i)):jailed(c.i)?'Выкупить: '+n(bailFighter(c.i)):blocked(c)?'<span class="lockmark">🔒</span> Закрыто':!k&&c.i in GUARD?(GUARD[c.i]?'Отжать: '+n(GUARD[c.i]):'Забрать'):k<STARS?n(price(c,k)):'Максимум'}</em></button>`}).join('')}</div>`;
   const t=S.traitor?`<button class="alert" id="tr"><img src="${ART[S.traitor.kind==='stuk'?'stuk':'rat']}" style="${S.traitor.kind==='stuk'?'':'filter:brightness(0)'}" alt=""><span><b>${S.traitor.kind==='stuk'?'В бригаде стукач':'В бригаде крыса'}</b>${S.traitor.kind==='stuk'?'Ментовской наезд растёт сам. Найди, кто стучит.':'<i id="ratTxt" style="font-style:normal"></i>'}</span></button>`:'';
   const two=S.level>1,mine=two?spotsMine():0;
-  const changed=paint(`${cat?'':`${t}<div class="lvl"><b>Уровень ${S.level}: ${LEVELS[S.level-1]}</b><span>${S.level>2?`${gzMine()} из ${BOXN} боксов твои`:two?`${mine} из ${YARD} мест твои`:`${got} из ${CARDS.length} на ${NEED} уровне`}</span><u><i style="width:${S.level>2?gzMine()/BOXN*100:two?mine/YARD*100:got/CARDS.length*100}%"></i></u></div><div class="dim" id="st"></div>`}
+  const changed=paint(`${cat?'':`${t}<div class="lvl"><b>Уровень ${S.level}: ${LEVELS[S.level-1]}</b><span>${S.level>2?`${gzMine()} из ${BOXN} боксов твои`:two?`${mine} из ${YARD} мест твои`:`${got} из ${LV1().length} на ${NEED} уровне`}</span><u><i style="width:${S.level>2?gzMine()/BOXN*100:two?mine/YARD*100:got/LV1().length*100}%"></i></u></div><div class="dim" id="st"></div>`}
   ${cat?'':`<div class="acts"><button class="ghost" id="sadBtn">Золотой Сад</button><button class="ghost" id="mineBtn">${mineLabel()}</button><button class="ghost" id="fight">Стрелка за двор</button><button class="${(all&&S.level===1)||(S.level===2&&boss2Ready())?'gold':'ghost'}" id="boss">${S.level>3?'Босс повержен':S.level===3?'Босс гаражей':S.level===2?'Старший двора':'Босс уровня'}</button></div>
   ${S.level>2?gzHtml():''}${two?yardHtml():''}`}
-  ${cat?section(cat,grid)+'<button id="toHub">‹ К разделам</button>':`<div class="hubg">${HUBS.map(([k,name])=>{const[pic_,count]=hubInfo(k);return `<button class="hubc" data-hub="${k}"><img src="${pic_}" alt=""><span><b>${name}</b><small>${k==='city'&&myRank()<CIRC.rank&&!cOn()?'🔒 с ранга «Бригадир»':count?'есть '+count:'пока нет'}</small></span></button>`}).join('')}</div>`}`);
+  ${cat?section(cat,grid)+'<button id="toHub">‹ К разделам</button>':`<div class="hubg">${HUBS.map(([k,name])=>{const[pic_,count]=hubInfo(k);return `<button class="hubc${lockOf(k)?' shut':''}" data-hub="${k}"><img src="${pic_}" alt=""><span><b>${name}</b><small>${lockOf(k)?'🔒 '+lockOf(k):k==='city'&&myRank()<CIRC.rank&&!cOn()?'🔒 с ранга «Бригадир»':count?'есть '+count:'пока нет'}</small></span></button>`}).join('')}</div>`}`);
   if($('ratTxt'))$('ratTxt').textContent=`Уже утащила ${n(S.traitor.taken)}, сейчас ${ps(ratCost())} в секунду. Чем дольше ищешь, тем жирнее.`;
   raidBar();if($('st'))$('st').innerHTML=`${hungry()?`<b class="down">Бригада голодная: крутость ниже. Через ${Math.max(1,Math.ceil((HUNGER-(S.hungerT||0))/60))} мин что-то потеряешь. </b>`:net()<0?'<b class="down">Бригада проедает общак. </b>':''}${S.quiet>0?`Залегли ещё ${Math.ceil(S.quiet)} с. `:''}Крутость <b class="y">${n(power())}</b>${S.moraleT>0?` (дух +${S.morale}%, ${Math.ceil(S.moraleT)} с)`:''}${S.hurtT>0?' (бригада в обиде)':''}`;
   if(!changed)return;
-  on('toHub',()=>openCat(''));bindCity();document.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>openCat(b.dataset.hub));
+  on('toHub',()=>openCat(''));bindCity();document.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{const k=b.dataset.hub,l=lockOf(k);l?toast(l):openCat(k)});
   on('tr',hunt);on('sadBtn',ringSheet);on('mineBtn',mineSheet);on('fight',yard);on('boss',boss);bindYard();bindGz();
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>card(+b.dataset.c));
   document.querySelectorAll('[data-law]').forEach(b=>b.onclick=()=>lawSheet(+b.dataset.law));document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>skillSheet(b.dataset.sk));document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>athSheet(b.dataset.a));
@@ -1273,16 +1278,16 @@ const VIEW={
  forge(){forgeView()},
  path(){const bar=(t,v,m,note)=>`<span class="pr"><span>${t}<b>${note||n(v)+' из '+n(m)}</b></span><u><i style="width:${Math.min(100,v/m*100)}%"></i></u></span>`;
   /* сколько прокачек и баблоса осталось до цели */
-  const rest=top=>CARDS.reduce((a,c)=>{for(let k=S.stars[c.i];k<top;k++){a.n++;if(k||!(c.i in GUARD))a.sum+=buyPrice(c,k)}return a},{n:0,sum:0});
-  const done=top=>S.stars.reduce((a,k)=>a+Math.min(k,top),0),need=rest(NEED),all=rest(STARS),first=S.level>1;
-  const part=first?1:(done(NEED)/(CARDS.length*NEED))*.9+Math.min(S.resp,BOSSRESP)/BOSSRESP*.1,whole=(S.level-1+(first?0:part*.99))/LEVELS.length;
+  const rest=(top,list=CARDS)=>list.reduce((a,c)=>{for(let k=S.stars[c.i];k<top;k++){a.n++;if(k||!(c.i in GUARD))a.sum+=buyPrice(c,k)}return a},{n:0,sum:0});
+  const done=top=>S.stars.reduce((a,k)=>a+Math.min(k,top),0),need=rest(NEED,LV1()),all=rest(STARS),first=S.level>1;
+  const part=first?1:(LV1().reduce((a,c)=>a+Math.min(S.stars[c.i],NEED),0)/(LV1().length*NEED))*.9+Math.min(S.resp,BOSSRESP)/BOSSRESP*.1,whole=(S.level-1+(first?0:part*.99))/LEVELS.length;
   paint(`<h2>Путь братка</h2><button class="ghost" id="ranksBtn">Все звания</button>${bar('Весь путь',whole,1,'уровень '+S.level+' из '+LEVELS.length)}${LEVELS.map((l,i)=>`<div class="row ${i<S.level?'':'locked'}"><div class="num">${i+1}</div><div style="flex:1;min-width:0"><b>${l}</b>${i===0?(first?bar('Пройден',1,1,'100%'):
-   bar('До босса',part,1,Math.floor(part*100)+'%')+bar('Карточки на '+NEED+' уровне',ready(),CARDS.length)+bar('Респект для босса',Math.min(S.resp,BOSSRESP),BOSSRESP)+
+   bar('До босса',part,1,Math.floor(part*100)+'%')+bar('Карточки на '+NEED+' уровне',ready(),LV1().length)+bar('Респект для босса',Math.min(S.resp,BOSSRESP),BOSSRESP)+
    `<small>${need.n?`Ещё ${n(need.n)} прокачек, на них ${n(need.sum)} баблоса.`:'Карточки готовы.'}</small>`)+bar('Всё до упора, '+STARS+' уровень',done(STARS),CARDS.length*STARS)+(all.n?`<small>Ещё ${n(all.sum)} баблоса.</small>`:''):
    i===1?(S.level>2?bar('Пройден',1,1,'100%'):bar('Мест твоих',S.level>1?spotsMine():0,YARD)+`<small>Отжимай места и держи их пацанами.</small>`):`<small>${GUNS[i+1]?'Откроется '+GUNS[i+1]:'Своя новая механика'}</small>${bar('Прогресс',0,1,i<S.level?'скоро':'закрыт')}`}</div></div>${i===Math.min(S.level,LEVELS.length)-1?'<div id="liveSlot"></div><div id="statSlot"></div>':''}`).join('')}`);on('ranksBtn',ranks);liveDraw();statDraw()}
 };
 function goPath(){tab='path';$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
-function openTab(id){tab=id;cat='';garView=null;$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
+function openTab(id){if(lockOf(id))return toast(lockOf(id));tab=id;cat='';garView=null;$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
 function moreSheet(){sheet(`<h2>Ещё</h2>${MORE.map(([id,t,d])=>`<button class="ghost more" data-go="${id}" aria-current="${id===tab}"><b>${t}</b><small>${d}</small></button>`).join('')}<button class="ghost" data-x>Закрыть</button>`);
  modal.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{close();openTab(b.dataset.go)})}
 function nav(){const inMore=MORE.some(m=>m[0]===tab);$('nav').innerHTML=TABS.map(([id,t])=>`<button data-t="${id}" aria-current="${id===tab||(id==='more'&&inMore)}">${t}</button>`).join('');
@@ -1372,7 +1377,7 @@ function terki(i){const t=S.turf[i],c=CARDS[i];if(!t)return card(i);const fst=FO
 function card(i,plain){if(S.turf[i]&&!plain)return terki(i);if(caste(i))return fallSheet(i);if(jailed(i))return cellSheet(i);const c=CARDS[i],k=S.stars[i],p=buyPrice(c,k);if(!k&&i in GUARD)return take(i);
  const no=blocked(c),many=k>0&&!no&&stepN(c,k)>1;
  sheet((c.cat==='men'?gameCard(c,k):itemCard(c,k))+`<button class="gold" id="up" ${k>=STARS||no?'disabled':''}>${no?no:k>=STARS?'Прокачано до упора':(k?'Прокачать за ':'Купить за ')+n(p)+(p<price(c,k)?` (скидка ${dpc(donB("disc")*100)}%)`:'')}</button>${many?`<button class="ghost" id="up5">+${stepN(c,k)} ${stepN(c,k)<5?'уровня':'уровней'}: ${n(priceN(c,k))}</button>`:''}<button class="ghost" data-x>Закрыть</button>`,{tall:1});
- const raise=(steps,cost)=>{if(!pay(cost))return;act(()=>S.stars[i]+=steps);const t=tier(k+steps);if(t>tier(k)&&k)toast(`${c.name}: новый этап, ${TIERS[t-1][1].toLowerCase()} карточка!`);if(k<NEED&&k+steps>=NEED&&ready()===CARDS.length&&S.level===1){close();toast('Все карточки 5 уровня. Пора к боссу!')}else card(i)};
+ const raise=(steps,cost)=>{if(!pay(cost))return;act(()=>S.stars[i]+=steps);const t=tier(k+steps);if(t>tier(k)&&k)toast(`${c.name}: новый этап, ${TIERS[t-1][1].toLowerCase()} карточка!`);if(k<NEED&&k+steps>=NEED&&ready()===LV1().length&&S.level===1){close();toast('Все карточки 5 уровня. Пора к боссу!')}else card(i)};
  on('up',()=>raise(1,p));on('up5',()=>raise(stepN(c,k),priceN(c,k)))}
 /* ---------- «Центр города»: Цирк и бои без правил ---------- */
 const CIRC={rank:3,red:10,redAt:21,price:8000000,inc:.05,power:1500,resp:100,cd:4*3600e3,fee:200000,win:600000,winResp:25,heat:10,heal:3600e3,eat:150};
@@ -1446,11 +1451,11 @@ function yard(){const fst=FOEST[(S.yw||0)%FOEST.length],d=yardD(),f=yardArm(),r=
  pickArm(yard);
  on('buy',()=>{if(pay(energyCost())){bought('energy');act(()=>{S.energy++;yard()})}});
  on('go',()=>pay(strelkaCost())&&fight('Стрелка за двор',d,f,false,()=>{S.yw=(S.yw||0)+1;S.foe=Math.round(d*1.08);const c=cash();S.money+=c;addResp(r);return `+${r} респекта и ${n(c)} баблоса.`},undefined,fst))}
-function boss(){if(S.level===2)return boss2();if(S.level===3)return boss3();if(S.level>3)return toast('Четвёртый уровень, «Ларьки», соберём следующим');const need=CARDS.length-ready(),lack=Math.max(0,BOSSRESP-S.resp);
+function boss(){if(S.level===2)return boss2();if(S.level===3)return boss3();if(S.level>3)return toast('Четвёртый уровень, «Ларьки», соберём следующим');const need=LV1().length-ready(),lack=Math.max(0,BOSSRESP-S.resp);
  sheet(`<img class="wide" src="${ART.spot6}" alt=""><h2>Старший по подъезду</h2>${versus(BOSS,'knife','босс')}${need||lack?`<p>${need?`Подними до ${NEED} уровня ещё карточек: ${need}. `:''}${lack?`Не хватает респекта: ${lack} (стрелки и кабак).`:''}</p>`:`<p>Шанс: <b>${Math.round(odds(BOSS,'knife')*100)}%</b>. Уровни карточек поднимают крутость.</p>`}<button class="gold" id="go" ${need||lack||S.energy<1||hungry()?'disabled':''}>${hungry()?'Голодными к боссу не ходят. ':''}Забить стрелку за ${n(bossCost())}</button>${S.energy<1?noEnergy():''}<button class="ghost" data-x>Не сейчас</button>`);
  pickArm(boss);
  on('buy',()=>{if(pay(energyCost())){bought('energy');act(()=>{S.energy++;boss()})}});
- on('go',()=>pay(bossCost())&&fight('Старший по подъезду',BOSS,'knife',true,()=>{passLevel(1);S.level=2;S.money+=2000;addResp(50);return 'Уровень 1 пройден: +50 респекта и 2 000 баблоса. Открылся второй уровень, «Двор»: отжимай места и держи их пацанами.'}))}
+ on('go',()=>pay(bossCost())&&fight('Старший по подъезду',BOSS,'knife',true,()=>{passLevel(1);S.level=2;S.money+=2000;addResp(50);return 'Уровень 1 пройден: +50 респекта и 2 000 баблоса. Открылся второй уровень, «Двор»: отжимай места и держи их пацанами. Открылись тачки, гонки и кузня.'}))}
 /* ---------- двор ---------- */
 const boss2Ready=()=>S.y.s.slice(0,YARD).every(x=>x.l>=BOSS2NEED&&!x.lost);
 const spotTier=l=>Math.min(5,Math.ceil(l/2));
@@ -1805,7 +1810,7 @@ function starHint(){needStars=starsShort();ad()}
 const canSet=list=>{const c={};return list.every(s=>{const k=sKey(s);c[k]=(c[k]||0)+1;return owns(s)>=c[k]})};
 const recipeRows=()=>[...FORGE.filter(r=>!forged(r[0])).map(r=>({id:r[0],list:SET[r[0]].map(p=>({t:'p',p,r:0})),out:ART['forge_'+r[0]],name:r[1],lock:r!==nextItem(),note:(r[2]?r[2]+' ⭐':'бесплатно')+(r!==nextItem()?', после «'+FORGE[FORGE.indexOf(r)-1][1]+'»':'')+(r[3]>=0&&!S.stars[r[3]]?', нужна карточка «'+CARDS[r[3]].name+'»':'')})),
  ...[0,1,2,3].filter(i=>chN(i)&&!chKoz(i)).map(i=>({id:'chet'+i,list:[0,1,2,3].map(()=>({t:'c',i})),out:ART['chet'+i],name:'Козырные '+CHET[i][0],note:`есть ${Math.min(4,chN(i))} из 4`}))];
-function openForge(){tab='forge';$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
+function openForge(){if(lockOf('forge'))return toast(lockOf('forge'));tab='forge';$('view').dataset.html='';$('view').scrollTop=0;nav();draw()}
 function forgeHint(){
  if(!forged('bat'))return cardsOf('nail')[0]>1&&cardsOf('tape')[0]>1?'Жми на строку с битой внизу: вещи сами лягут в окна. Потом жми в центр.':'Для биты нужны два гвоздя и две изоленты. Заходи каждый день, карточки дарят за вход.';
  if(!upLv('bat'))return partsAll().some(p=>cardsOf(p[0])[0]>=3)?'Три одинаковые простые переплавляются в редкую. Жми «3 в 1» под карточкой.':FORGE[0][4].some(p=>cardsOf(p[0])[1])?'Есть редкая карточка. Прокачай биту до +1.':'Копи повторы: три одинаковые дают одну редкую.';
@@ -1892,7 +1897,7 @@ function ringCard(i,all){const [name,,rank,v]=RINGS[i],have=S.rings[i],p=ringPri
  on('rbuy',()=>{if(S.worn===i)S.worn=null;else{if(!have){if(!pay(p))return;S.rings[i]=1;logEv('good',`Перстень ${name}`)}S.worn=i}save();draw();ringCard(i,all)})}
 /* ---------- перстень донатера: растёт от суммы настоящих платежей ---------- */
 function donSheet(back,pick){const lv=donLv(),sum=donated(),next=DON[lv+1],v=pick??Math.max(0,lv),mine=v<=lv;
- sheet(`${ART['don'+v+'_video']?`<video class="donvid ${DON[v][1]}" src="${ART['don'+v+'_video']}" poster="${ART['don'+v+'_poster']}" autoplay muted loop playsinline></video>`:`<div class="show mine dbig ${DON[v][1]}"><img class="obj ${mine?'':'donno'}" src="${ART['don'+v]}" alt=""></div>`}${mine?`<button class="gold" disabled>${v===lv?'Этот перстень твой':'Уже пройден'}</button>`:`<button class="gold" id="donBuy">Купить за ${n(DON[v][0]-sum)} ⭐</button><div class="donback">Звёзды не сгорают: все ${n(DON[v][0]-sum)} ⭐ лягут на твой личный счёт, трать их в кузне!</div>`}<h2>Перстень «Кормилец»</h2>
+ sheet(`${ART['don'+v+'_video']?`<video class="donvid ${DON[v][1]}" src="${ART['don'+v+'_video']}" poster="${ART['don'+v+'_poster']}" autoplay muted loop playsinline></video>`:`<div class="show mine dbig ${DON[v][1]}"><img class="obj ${mine?'':'donno'}" src="${ART['don'+v]}" alt=""></div>`}${mine?`<button class="gold" disabled>${v===lv?'Этот перстень твой':'Уже пройден'}</button>`:`<button class="gold" id="donBuy">Купить за ${n(DON[v][0]-sum)} ⭐</button><div class="donback">Звёзды не сгорают: все ${n(DON[v][0]-sum)} ⭐ лягут на твой личный счёт, трать на паки баблоса и в кузне (она со 2-го уровня)!</div>`}<h2>Перстень «Кормилец»</h2>
  <p class="${lv<0?'down':'up'}"><b>${lv<0?'Сейчас перстня у тебя нет':'Перстень у тебя есть'}</b></p>
  <p class="dim">Работает вместе с перстнем Золотого Сада.</p>
  <div class="dons">${DON.map(([need,cls],i)=>`<button class="${cls} ${i===v?'now':i<=lv?'done':''}" data-don="${i}"><b>${n(need)} ⭐</b><span>${i===lv?'твой':i<lv?'пройден':'смотреть'}</span></button>`).join('')}</div>
@@ -1902,8 +1907,8 @@ function donSheet(back,pick){const lv=donLv(),sum=donated(),next=DON[lv+1],v=pic
 /* ---------- карта жилы и золотой прииск ---------- */
 const MINED=6000,PIECES=[['Победить старшего двора',()=>S.level>2],['Сковать что-нибудь в кузне',()=>S.forges>0||Object.keys(S.forged||{}).length>0],['Зайти за подгоном 7 дней',()=>dayNo()>=7,()=>`${Math.min(7,dayNo())} из 7`],['10 гонок дальше 150 метров',()=>S.races>=10,()=>`${Math.min(10,S.races)} из 10`],['Позвать 3 кентов по своей ссылке',()=>(S.refN||0)>=3,()=>`${Math.min(3,S.refN||0)} из 3`]];
 const pieces=()=>PIECES.filter(p=>p[1]()).length;
-const mineLabel=()=>{const m=S.mine;return m.on?(m.lost?'Прииск отжали':m.raid?'Идут на прииск!':'Мой прииск'):`Прииск: ${pieces()} из ${PIECES.length}`};
-function mineSheet(){const m=S.mine,have=pieces(),head=`<img class="minepic" src="${ART.mine}" alt="Золотой прииск">`;
+const mineLabel=()=>{const m=S.mine;if(lockOf('mine'))return'🔒 Прииск: скоро';return m.on?(m.lost?'Прииск отжали':m.raid?'Идут на прииск!':'Мой прииск'):`Прииск: ${pieces()} из ${PIECES.length}`};
+function mineSheet(){if(lockOf('mine'))return toast('Прииски откроются скоро');const m=S.mine,have=pieces(),head=`<img class="minepic" src="${ART.mine}" alt="Золотой прииск">`;
  if(!m.on&&have<PIECES.length)return sheet(`${head}<h2>Карта жилы: ${have} из ${PIECES.length}</h2><p>Собери все куски и отжимай прииск. С ним любой перстень в «Золотом Саду» на 90% дешевле.</p>${PIECES.map(([t,ok,how])=>`<div class="line"><span>${t}</span><b class="${ok()?'up':''}">${ok()?'есть':how?how():'нет'}</b></div>`).join('')}<button class="ghost" data-x>Закрыть</button>`,{tall:1});
  if(!m.on||m.lost){const d=Math.round(MINED*(m.lost?.8:1));
   sheet(`${head}<h2>${m.lost?'Отбить':'Отжать'} прииск</h2>${versus(d,'knife','старатели')}<p>Шанс: <b>${Math.round(odds(d,'knife')*100)}%</b>. Прииск даёт скидку 90% в «Золотом Саду».<br>Собрать пацанов: <b class="y">${n(strelkaCost())}</b> баблоса.</p><button class="gold" id="go" ${S.energy<1?'disabled':''}>${S.energy<1?'Стрелки кончились':'Забить стрелку'}</button>${S.energy<1?noEnergy():''}<button class="ghost" data-x>Не сейчас</button>`,{tall:1});
@@ -2077,8 +2082,8 @@ function giftFor(k){const knk=forged('bat')&&!(S.vhod&&S.vhod.newbie);
  const all=partsAll(),p=all[k%all.length][0];return [[p,k%7===6?1:0]]}
 function dailyGift(){const k=dayNo(),list=giftFor(k);
  act(()=>{if(!k)S.vhod={n:0,v2:1,newbie:!forged('bat')};list.forEach(([p,r])=>addCard(p,r,1));S.vhod={...S.vhod,n:k+1,last:giftDate()}});
- sheet(`<h2>Подгон за вход: день ${k+1}</h2><div class="week">${[1,2,3,4,5,6,7].map(d=>`<i class="${d<=k%7?'got':d===k%7+1?'now':''}">${d}</i>`).join('')}</div><div class="needs">${list.map(([p,r])=>pcard(p,r,true)).join('')}</div><p>${k===0&&!forged('bat')?'Держи, браток: это на твою первую биту. Пошли в кузню, покажу.':'Завтра заходи, будет ещё.'}</p><button class="gold" id="giftGo">В кузню</button><button class="ghost" data-x>Потом</button>`,{tall:1});
- on('giftGo',()=>{close();forgeSel=k===0&&forged('bat')?1:0;openForge()})}
+ sheet(`<h2>Подгон за вход: день ${k+1}</h2><div class="week">${[1,2,3,4,5,6,7].map(d=>`<i class="${d<=k%7?'got':d===k%7+1?'now':''}">${d}</i>`).join('')}</div><div class="needs">${list.map(([p,r])=>pcard(p,r,true)).join('')}</div><p>${k===0&&!forged('bat')?'Держи, браток: это на твою первую биту.'+(lockOf('forge')?' Кузня откроется на 2-м уровне.':' Пошли в кузню, покажу.'):'Завтра заходи, будет ещё.'}</p><button class="gold" id="giftGo">${lockOf('forge')?'Забрал':'В кузню'}</button><button class="ghost" data-x>Потом</button>`,{tall:1});
+ on('giftGo',()=>{close();if(lockOf('forge'))return;forgeSel=k===0&&forged('bat')?1:0;openForge()})}
 /* кто получил первый подарок до кабинета: докладываем по второй штуке на биту */
 if(S.vhod&&!S.vhod.v2){if(S.vhod.n&&!forged('bat')){addCard('nail',0,1);addCard('tape',0,1)}S.vhod.v2=1}
 function dailyCheck(){if(busy||modal)return;if(!S.gang&&!TEST)return gangSheet();const u=tutState();if(!u.off&&u.step<INTRO.length)return;if(!S.obshak&&!obLater)return obshakSheet();if(S.vhod&&S.vhod.last===giftDate())return;dailyGift()}
@@ -2169,7 +2174,7 @@ const TIPS=[
  {id:'lock',face:'point',sel:'.card .lockmark',when:()=>S.stars[0]>0,title:'Замок на карточке',text:'Нажми на карточку, там написано, что нужно. Всё по очереди: прокачай предыдущую вещь до 3 уровня, откроется следующая.'},
  {id:'heat',face:'warn',sel:'#heatbar',when:()=>S.heat>=40,title:'Ментовской наезд',text:'Шкала растёт сама и от любого шухера. Нажми на неё и занеси долю, а то будет облава. Связи наезд гасят.'},
  {id:'bank',face:'warn',sel:'[data-t="more"]',when:()=>S.resp>=20,title:'Банк и барыга',text:'Банк лежит под кнопкой «Ещё». Можно взять баблос в долг. Отдавать с процентами, а за просрочку спросят.'},
- {id:'race',face:'point',sel:'[data-t="race"]',when:()=>S.fought>1&&S.stars[32]>0,title:'Гонки',text:'Гонка от ментов: собранные жетоны меняются на баблос. Тачки делают жетон дороже.'},
+ {id:'race',face:'point',sel:'[data-t="race"]',when:()=>!lockOf('race')&&S.fought>1&&S.stars[32]>0,title:'Гонки',text:'Гонка от ментов: собранные жетоны меняются на баблос. Тачки делают жетон дороже.'},
  {id:'party',face:'grin',sel:'[data-t="more"]',when:()=>S.fought>2,title:'Кабак',text:'Кабак лежит под кнопкой «Ещё». Гулянка поднимает боевой дух и респект. С духом крутость выше.'},
  {id:'boss',sel:'#boss',when:()=>S.resp>=50,title:'Босс уровня',text:'Прокачай все карточки до '+NEED+' уровня и заходи к боссу. Победишь, откроется следующий двор.'}];
 let tutShown='';
