@@ -2134,8 +2134,9 @@ function tick(){meIcon();const now=Date.now(),raw=Math.max(0,(now-S.at)/1000),dt
  rot();if(now-savedAt>3000||now<savedAt){savedAt=now;save()}
  if(!document.hidden)draw()}
 /* вышла новая версия: игра сама перезагружается, когда не идут бой, гонка, оплата и не открыто окно. Номер версии подставляет build.py */
-const VER='71b39215b4';
-async function fresher(){const calm=()=>!paying&&!busy&&!modal&&tab!=='race';if(!location.protocol.startsWith('http')||!calm())return;
+const VER='c1c5106c27';
+async function fresher(){/* на заставке игра тоже «занята», но перезагружаться там как раз лучше всего */
+ const calm=()=>{const sp=$('splash');return !paying&&!modal&&tab!=='race'&&(!busy||!!sp&&!sp.classList.contains('out'))};if(!location.protocol.startsWith('http')||!calm())return;
  try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^[0-9a-f]{10}$/.test(v)||v===VER||!calm()||sessionStorage.getItem('upd')===v)return;
   sessionStorage.setItem('upd',v);save();const q=new URLSearchParams(location.search);q.set('v',v);location.replace(location.pathname+'?'+q+location.hash)}catch{}}
 setTimeout(fresher,2500);setInterval(fresher,120e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresher()});
